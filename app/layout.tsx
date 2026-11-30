@@ -35,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
+      // Extensiones del navegador (p. ej. Katalon) inyectan atributos en <html> antes de hidratar.
+      suppressHydrationWarning
       className={`${pressStart.variable} ${jetbrainsMono.variable} ${courierPrime.variable}`}
     >
       <body>
