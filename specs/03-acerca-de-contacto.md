@@ -1,6 +1,6 @@
 # SPEC 03 — Pantalla "Acerca de" con contacto y envío de correo simulado
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-11-30
 > **Objective:** Reemplazar el placeholder "Próximamente" de `/acerca-de` por la pantalla "Acerca de" + "Contacto" de `references/templates/home-about/about.jsx`, con un envío de correo simulado en servidor (Server Action + Route Handler `/api/contact`) listo para cambiarse por un proveedor real.
@@ -141,25 +141,25 @@ app/globals.css                         (cambia: bloque ABOUT PAGE + CSS de erro
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `/acerca-de` responde 200 y no contiene el texto "PRÓXIMAMENTE".
-- [ ] `/acerca-de` muestra, en orden: kicker "▸ ACERCA DE", título "ACERCA DE ARCADE VAULT", párrafo de misión, 3 highlights, divisor de 24 píxeles, kicker "▸ CONTACTO", título "CONTÁCTANOS", 3 tips y el formulario.
-- [ ] Los 3 highlights tienen clases `magenta`, `cyan` y `green` y sus textos coinciden con `about.jsx`.
-- [ ] El divisor y la sección de contacto pasan a `.in` al entrar en el viewport; con `prefers-reduced-motion: reduce` son visibles sin scroll.
-- [ ] Enviar el formulario vacío muestra `ESCRIBE TU NOMBRE`, `ESCRIBE TU CORREO` y `ESCRIBE TU MENSAJE`, aplica `shake` y no llama al servidor.
-- [ ] Con nombre `A` aparece `MÍNIMO 2 CARACTERES`; con correo `abc` aparece `CORREO NO VÁLIDO`; con mensaje de 5 caracteres aparece `MÍNIMO 10 CARACTERES`; con mensaje de 1001 caracteres aparece `MÁXIMO 1000 CARACTERES`.
-- [ ] Escribir en un campo con error borra el error de ese campo y solo de ese.
-- [ ] Con datos válidos el botón pasa a "ENVIANDO…" deshabilitado y, tras ~1,2 s, el formulario se reemplaza por la terminal `VAULT-OS // TERMINAL` con `GRACIAS, {NOMBRE}` en mayúsculas.
-- [ ] En desarrollo, un envío válido imprime `[contact:simulated]` con `name`, `email` y `msg` en la consola del servidor.
-- [ ] "ENVIAR OTRO MENSAJE" muestra el formulario con los tres campos vacíos y sin errores.
-- [ ] Un correo `cualquiera@fail.test` (cualquier capitalización del dominio) muestra el aviso `NO SE PUDO ENVIAR EL MENSAJE. INTÉNTALO DE NUEVO.`, conserva los tres valores y deja el botón habilitado.
-- [ ] Tras un error de envío, cambiar el correo a uno válido y reenviar muestra la terminal de éxito.
-- [ ] `POST /api/contact` con cuerpo válido responde 200 `{ "ok": true }`; con `name` vacío responde 400 con `errors.name`; con correo `@fail.test` responde 502 `{ "ok": false, "error": "SEND_FAILED" }`; con cuerpo no JSON responde 400.
-- [ ] El link "Acerca de" del nav (escritorio y panel móvil) aparece activo en `/acerca-de`.
-- [ ] La consola del navegador no muestra errores ni warnings de hidratación en `/acerca-de`.
-- [ ] A 375 px de ancho no hay scroll horizontal en `/acerca-de` y `.highlight-row` y `.contact-grid` van en una columna.
-- [ ] `app/globals.css` no contiene reglas `.gp*` ni `.tw-*`.
-- [ ] No se escribe nada en `localStorage` en toda la pantalla.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `/acerca-de` responde 200 y no contiene el texto "PRÓXIMAMENTE".
+- [x] `/acerca-de` muestra, en orden: kicker "▸ ACERCA DE", título "ACERCA DE ARCADE VAULT", párrafo de misión, 3 highlights, divisor de 24 píxeles, kicker "▸ CONTACTO", título "CONTÁCTANOS", 3 tips y el formulario.
+- [x] Los 3 highlights tienen clases `magenta`, `cyan` y `green` y sus textos coinciden con `about.jsx`.
+- [x] El divisor y la sección de contacto pasan a `.in` al entrar en el viewport; con `prefers-reduced-motion: reduce` son visibles sin scroll.
+- [x] Enviar el formulario vacío muestra `ESCRIBE TU NOMBRE`, `ESCRIBE TU CORREO` y `ESCRIBE TU MENSAJE`, aplica `shake` y no llama al servidor.
+- [x] Con nombre `A` aparece `MÍNIMO 2 CARACTERES`; con correo `abc` aparece `CORREO NO VÁLIDO`; con mensaje de 5 caracteres aparece `MÍNIMO 10 CARACTERES`; con mensaje de 1001 caracteres aparece `MÁXIMO 1000 CARACTERES`.
+- [x] Escribir en un campo con error borra el error de ese campo y solo de ese.
+- [x] Con datos válidos el botón pasa a "ENVIANDO…" deshabilitado y, tras ~1,2 s, el formulario se reemplaza por la terminal `VAULT-OS // TERMINAL` con `GRACIAS, {NOMBRE}` en mayúsculas.
+- [x] En desarrollo, un envío válido imprime `[contact:simulated]` con `name`, `email` y `msg` en la consola del servidor.
+- [x] "ENVIAR OTRO MENSAJE" muestra el formulario con los tres campos vacíos y sin errores.
+- [x] Un correo `cualquiera@fail.test` (cualquier capitalización del dominio) muestra el aviso `NO SE PUDO ENVIAR EL MENSAJE. INTÉNTALO DE NUEVO.`, conserva los tres valores y deja el botón habilitado.
+- [x] Tras un error de envío, cambiar el correo a uno válido y reenviar muestra la terminal de éxito.
+- [x] `POST /api/contact` con cuerpo válido responde 200 `{ "ok": true }`; con `name` vacío responde 400 con `errors.name`; con correo `@fail.test` responde 502 `{ "ok": false, "error": "SEND_FAILED" }`; con cuerpo no JSON responde 400.
+- [x] El link "Acerca de" del nav (escritorio y panel móvil) aparece activo en `/acerca-de`.
+- [x] La consola del navegador no muestra errores ni warnings de hidratación en `/acerca-de`.
+- [x] A 375 px de ancho no hay scroll horizontal en `/acerca-de` y `.highlight-row` y `.contact-grid` van en una columna.
+- [x] `app/globals.css` no contiene reglas `.gp*` ni `.tw-*`.
+- [x] No se escribe nada en `localStorage` en toda la pantalla.
 
 ## Decisiones tomadas y descartadas
 

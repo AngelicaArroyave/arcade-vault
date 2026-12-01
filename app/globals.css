@@ -1295,6 +1295,13 @@ a { color: inherit; text-decoration: none; }
 .term-body .success { margin-top: 12px; color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.45); font-weight: 700; white-space: pre-wrap; }
 .term-body .caret { animation: blink 1s steps(1) infinite; }
 
+@media (prefers-reduced-motion: reduce) {
+  .div-pixels span,
+  .term-body .caret,
+  .contact-form.shake { animation: none; }
+  .highlight { transition: none; }
+}
+
 /* misc */
 .divider { height: 1px; background: var(--line); margin: 8px 0; }
 .fade-in { animation: fadeIn 240ms ease-out; }
