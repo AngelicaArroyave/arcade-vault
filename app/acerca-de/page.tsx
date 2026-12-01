@@ -1,3 +1,4 @@
+import { ContactForm } from "@/app/_components/contact-form";
 import { HighlightIcon, type HighlightKind } from "@/app/_components/highlight-icon";
 import { Reveal } from "@/app/_components/reveal";
 
@@ -62,8 +63,7 @@ export default function AcercaDePage() {
             </div>
           </div>
 
-          {/* Columna del formulario: se monta en el paso 5 */}
-          <div />
+          <ContactForm />
         </div>
       </Reveal>
     </div>
