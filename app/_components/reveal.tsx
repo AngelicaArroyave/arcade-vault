@@ -6,12 +6,17 @@ import { useEffect, useRef, type ReactNode } from "react";
 // Solo toca la clase dentro de useEffect: el HTML del servidor es idéntico al del cliente.
 export function Reveal({
   className = "",
+  as = "section",
   children,
+  "aria-hidden": ariaHidden,
 }: {
   className?: string;
+  as?: "section" | "div";
   children: ReactNode;
+  "aria-hidden"?: boolean | "true" | "false";
 }) {
   const ref = useRef<HTMLElement>(null);
+  const Tag = as;
 
   useEffect(() => {
     const el = ref.current;
@@ -38,8 +43,12 @@ export function Reveal({
   }, []);
 
   return (
-    <section ref={ref} className={("reveal " + className).trim()}>
+    <Tag
+      ref={ref as React.RefObject<HTMLDivElement>}
+      className={("reveal " + className).trim()}
+      aria-hidden={ariaHidden}
+    >
       {children}
-    </section>
+    </Tag>
   );
 }
