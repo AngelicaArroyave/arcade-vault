@@ -17,6 +17,14 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - Path alias `@/*` → project root. TypeScript `strict`.
 - App Router only (`app/` dir).
 
+## Supabase
+
+- Clients live in `app/_lib/supabase/`: `client.ts` (browser, `createBrowserClient`), `server.ts` (server only, `createServerClient` + `cookies()`; create one per request, never at module level; never import from a `"use client"` file), `env.ts` (`getSupabaseEnv()`, throws if a variable is missing).
+- Env vars (`.env.local`, template in `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Read them statically (`process.env.NEXT_PUBLIC_...`) so Next inlines them.
+- Never use or add the `service_role` key.
+- `GET /api/supabase/health` checks URL + key (200 / 503 `MISSING_ENV` / 502 `SUPABASE_UNREACHABLE`).
+- Pending for the auth spec: `proxy.ts` to refresh sessions. Mock session (`av_user`, `av_scores` in `localStorage`) is still in use.
+
 ## Skills
 
 Usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
