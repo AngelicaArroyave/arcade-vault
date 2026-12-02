@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Game } from "../_data/games";
 import { useSession } from "../_providers/session-provider";
+import { AsteroidsCanvas } from "./asteroids-canvas";
 
 const SCORES_KEY = "av_scores";
 const LEVEL_STEP = 2500;
@@ -27,18 +28,22 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [engineLevel, setEngineLevel] = useState(1);
+  const [restartToken, setRestartToken] = useState(0);
+
+  const isAsteroids = game.id === "asteroides";
 
   const name = nameDraft ?? user?.name ?? "INVITADO";
-  const level = 1 + Math.floor(score / LEVEL_STEP);
+  const level = isAsteroids ? engineLevel : 1 + Math.floor(score / LEVEL_STEP);
 
   useEffect(() => {
-    if (over || paused) return;
+    if (isAsteroids || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [isAsteroids, over, paused]);
 
   const restart = () => {
     setScore(0);
@@ -46,6 +51,8 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setEngineLevel(1);
+    if (isAsteroids) setRestartToken((t) => t + 1);
   };
 
   return (
@@ -86,13 +93,24 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isAsteroids ? (
+            <AsteroidsCanvas
+              paused={paused || over}
+              restartToken={restartToken}
+              onScore={setScore}
+              onLives={setLives}
+              onLevel={setEngineLevel}
+              onGameOver={() => setOver(true)}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
