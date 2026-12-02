@@ -102,6 +102,17 @@ export const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "asteroides",
+    title: "ASTEROIDES",
+    short: "Rota, propulsa y dispara en gravedad cero.",
+    long: "Pilota una nave triangular en un campo de asteroides sin bordes. Dispara para partir las rocas grandes en medianas y las medianas en pequeñas. Recoge el power-up 3x para disparar en abanico. Flechas para rotar y propulsar, Espacio para disparar.",
+    cat: "SHOOTER",
+    cover: "cover-asteroides",
+    color: "cyan",
+    best: 18600,
+    plays: "3.1K",
+  },
 ];
 
 export const CATS: ("TODOS" | GameCategory)[] = [
