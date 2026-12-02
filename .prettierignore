@@ -1,0 +1,8 @@
+.next
+node_modules
+out
+build
+references
+package-lock.json
+next-env.d.ts
+AGENTS.md
