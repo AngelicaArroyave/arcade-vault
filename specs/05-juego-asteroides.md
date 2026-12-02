@@ -1,6 +1,6 @@
 # SPEC 05 — Juego Asteroides jugable en el reproductor
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Portar a TypeScript el juego de canvas `references/started-games/02-asteroids` como el juego real `asteroides` del catálogo, integrado en el reproductor de Next.js (HUD del canvas y de React, pausa, modal de fin y guardado de puntuación).
@@ -131,30 +131,30 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/01-app/` la guía de Clie
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `/biblioteca` muestra 9 tarjetas; buscar "aster" deja 1 (ASTEROIDES); elegir SHOOTER deja 3 (INVASORES, ROCAS, ASTEROIDES).
-- [ ] `/juegos/asteroides` y `/juegos/asteroides/jugar` responden 200; `/juegos/rocas/jugar` y los otros 7 juegos siguen mostrando el puntaje simulado.
-- [ ] El salón muestra 9 tabs y la de ASTEROIDES muestra podio y 12 filas.
-- [ ] El home (`/`) muestra los mismos 6 juegos de antes en la vista previa.
-- [ ] En `/juegos/asteroides/jugar` aparece el canvas con la nave en el centro, 4 asteroides grandes y puntaje 0, 3 vidas y nivel 1 en su HUD, y 0, 3 vidas y 01 en el HUD de React.
-- [ ] `←` y `→` rotan la nave, `↑` la propulsa con inercia y `Espacio` dispara; la página no hace scroll al pulsar flechas ni espacio.
-- [ ] Destruir un asteroide grande suma 20, uno mediano 50 y uno pequeño 100 al HUD, y un grande se parte en 2 medianos.
-- [ ] Chocar con un asteroide (sin invencibilidad) resta una vida en el HUD y la nave reaparece a los ~2 s parpadeando durante 3 s.
-- [ ] Al destruir todos los asteroides el nivel del HUD sube a 02 y aparecen 5 asteroides.
-- [ ] Recoger el power-up `3x` hace que cada disparo salga en 3 balas y el canvas muestra `3x` con segundos restantes (hasta 0 a los 5 s); el contador desaparece al expirar.
-- [ ] El canvas dibuja SCORE, NIVEL e iconos de vida, y sus valores coinciden en todo momento con Puntuación, Nivel y Vidas del HUD de React.
-- [ ] PAUSA congela nave, asteroides y balas y muestra "EN PAUSA"; REANUDAR continúa sin salto brusco ni teclas pegadas.
-- [ ] Cambiar de pestaña pausa el motor y volver no provoca un salto de movimiento.
-- [ ] Al perder la última vida el canvas muestra "GAME OVER" con el puntaje y ~2 s después se abre el modal FIN DEL JUEGO con la puntuación final.
-- [ ] `Espacio` en el overlay GAME OVER no reinicia la partida.
-- [ ] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre del modal funciona.
-- [ ] GUARDAR PUNTUACIÓN añade una entrada con `game: "asteroides"` a `localStorage["av_scores"]` y muestra "PUNTUACIÓN GUARDADA".
-- [ ] JUGAR DE NUEVO reinicia puntaje 0, 3 vidas, nivel 01 y un campo nuevo de 4 asteroides; VOLVER AL VAULT navega a `/biblioteca`.
-- [ ] Salir de la pantalla de juego (SALIR) y volver no duplica el juego: la velocidad del bucle y la cantidad de disparos por pulsación son las de una sola instancia (el cleanup quita el bucle y los listeners).
-- [ ] La consola del navegador no muestra errores ni warnings de hidratación en `/juegos/asteroides/jugar`.
-- [ ] A 375 px de ancho el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
-- [ ] La línea de controles aparece solo en `/juegos/asteroides/jugar`.
-- [ ] `grep -r "references/started-games" app` no devuelve resultados.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `/biblioteca` muestra 9 tarjetas; buscar "aster" deja 1 (ASTEROIDES); elegir SHOOTER deja 3 (INVASORES, ROCAS, ASTEROIDES).
+- [x] `/juegos/asteroides` y `/juegos/asteroides/jugar` responden 200; `/juegos/rocas/jugar` y los otros 7 juegos siguen mostrando el puntaje simulado.
+- [x] El salón muestra 9 tabs y la de ASTEROIDES muestra podio y 12 filas.
+- [x] El home (`/`) muestra los mismos 6 juegos de antes en la vista previa.
+- [x] En `/juegos/asteroides/jugar` aparece el canvas con la nave en el centro, 4 asteroides grandes y puntaje 0, 3 vidas y nivel 1 en su HUD, y 0, 3 vidas y 01 en el HUD de React.
+- [x] `←` y `→` rotan la nave, `↑` la propulsa con inercia y `Espacio` dispara; la página no hace scroll al pulsar flechas ni espacio.
+- [x] Destruir un asteroide grande suma 20, uno mediano 50 y uno pequeño 100 al HUD, y un grande se parte en 2 medianos.
+- [x] Chocar con un asteroide (sin invencibilidad) resta una vida en el HUD y la nave reaparece a los ~2 s parpadeando durante 3 s.
+- [x] Al destruir todos los asteroides el nivel del HUD sube a 02 y aparecen 5 asteroides.
+- [x] Recoger el power-up `3x` hace que cada disparo salga en 3 balas y el canvas muestra `3x` con segundos restantes (hasta 0 a los 5 s); el contador desaparece al expirar.
+- [x] El canvas dibuja SCORE, NIVEL e iconos de vida, y sus valores coinciden en todo momento con Puntuación, Nivel y Vidas del HUD de React.
+- [x] PAUSA congela nave, asteroides y balas y muestra "EN PAUSA"; REANUDAR continúa sin salto brusco ni teclas pegadas.
+- [x] Cambiar de pestaña pausa el motor y volver no provoca un salto de movimiento.
+- [x] Al perder la última vida el canvas muestra "GAME OVER" con el puntaje y ~2 s después se abre el modal FIN DEL JUEGO con la puntuación final.
+- [x] `Espacio` en el overlay GAME OVER no reinicia la partida.
+- [x] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre del modal funciona.
+- [x] GUARDAR PUNTUACIÓN añade una entrada con `game: "asteroides"` a `localStorage["av_scores"]` y muestra "PUNTUACIÓN GUARDADA".
+- [x] JUGAR DE NUEVO reinicia puntaje 0, 3 vidas, nivel 01 y un campo nuevo de 4 asteroides; VOLVER AL VAULT navega a `/biblioteca`.
+- [x] Salir de la pantalla de juego (SALIR) y volver no duplica el juego: la velocidad del bucle y la cantidad de disparos por pulsación son las de una sola instancia (el cleanup quita el bucle y los listeners).
+- [x] La consola del navegador no muestra errores ni warnings de hidratación en `/juegos/asteroides/jugar`.
+- [x] A 375 px de ancho el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
+- [x] La línea de controles aparece solo en `/juegos/asteroides/jugar`.
+- [x] `grep -r "references/started-games" app` no devuelve resultados.
 
 ## Decisiones tomadas y descartadas
 

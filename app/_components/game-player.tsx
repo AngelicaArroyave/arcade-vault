@@ -140,6 +140,20 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>{game.title} · CRT-83 · 60 HZ</span>
           <span>CARGA · 1MB</span>
         </div>
+        {isAsteroids && (
+          <div
+            className="mono"
+            style={{
+              marginTop: 12,
+              fontSize: 11,
+              textAlign: "center",
+              color: "var(--ink-dim)",
+              letterSpacing: "0.16em",
+            }}
+          >
+            ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR
+          </div>
+        )}
       </div>
 
       {over && (
