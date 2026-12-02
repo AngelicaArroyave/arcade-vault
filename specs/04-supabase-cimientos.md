@@ -1,6 +1,6 @@
 # SPEC 04 — Cimientos de Supabase en Next.js
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Dejar Supabase conectado a la app Next.js (dependencias, variables de entorno, clientes de navegador y de servidor y un endpoint de verificación) sin cambiar ninguna pantalla ni crear tablas.
@@ -104,19 +104,19 @@ CLAUDE.md                               (cambia: sección Supabase)
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `package.json` lista `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
-- [ ] `.env.example` existe, lista `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores y está en git; `.env.local` no está en git.
-- [ ] Con `.env.local` válido, `GET /api/supabase/health` responde 200 `{ "ok": true }`.
-- [ ] Sin `.env.local`, `GET /api/supabase/health` responde 503 `{ "ok": false, "error": "MISSING_ENV" }`.
-- [ ] Con la llave alterada, `GET /api/supabase/health` responde 502 `{ "ok": false, "error": "SUPABASE_UNREACHABLE" }`.
-- [ ] Ninguna respuesta de `/api/supabase/health` contiene la URL del proyecto ni la llave.
-- [ ] `app/_lib/supabase/client.ts` y `app/_lib/supabase/server.ts` exportan `createClient`; `server.ts` no se importa desde ningún archivo con `"use client"`.
-- [ ] `grep -r "service_role" app` no devuelve resultados.
-- [ ] `/`, `/biblioteca`, `/auth`, `/salon` y `/acerca-de` responden 200 y su contenido no cambia respecto a SPEC 01–03.
-- [ ] `localStorage` conserva `av_user` y `av_scores` con el mismo comportamiento de SPEC 01.
-- [ ] La consola del navegador no muestra errores ni warnings nuevos en `/`.
-- [ ] `CLAUDE.md` contiene la sección "Supabase" sin valores de llaves.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `package.json` lista `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
+- [x] `.env.example` existe, lista `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores y está en git; `.env.local` no está en git.
+- [x] Con `.env.local` válido, `GET /api/supabase/health` responde 200 `{ "ok": true }`.
+- [x] Sin `.env.local`, `GET /api/supabase/health` responde 503 `{ "ok": false, "error": "MISSING_ENV" }`.
+- [x] Con la llave alterada, `GET /api/supabase/health` responde 502 `{ "ok": false, "error": "SUPABASE_UNREACHABLE" }`.
+- [x] Ninguna respuesta de `/api/supabase/health` contiene la URL del proyecto ni la llave.
+- [x] `app/_lib/supabase/client.ts` y `app/_lib/supabase/server.ts` exportan `createClient`; `server.ts` no se importa desde ningún archivo con `"use client"`.
+- [x] `grep -r "service_role" app` no devuelve resultados.
+- [x] `/`, `/biblioteca`, `/auth`, `/salon` y `/acerca-de` responden 200 y su contenido no cambia respecto a SPEC 01–03.
+- [x] `localStorage` conserva `av_user` y `av_scores` con el mismo comportamiento de SPEC 01.
+- [x] La consola del navegador no muestra errores ni warnings nuevos en `/`.
+- [x] `CLAUDE.md` contiene la sección "Supabase" sin valores de llaves.
 
 ## Decisiones tomadas y descartadas
 
