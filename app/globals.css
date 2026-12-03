@@ -752,6 +752,38 @@ a {
   image-rendering: pixelated;
 }
 
+.cover-arkanoid {
+  background: linear-gradient(180deg, #1a0a2e, #0a0a18);
+}
+.cover-arkanoid::after {
+  content: "";
+  position: absolute;
+  inset: 12% 14% 10% 14%;
+  background:
+    /* bloques: 3 filas de 5 */
+    linear-gradient(#ff3d71, #ff3d71) 0 0/18% 12%,
+    linear-gradient(#ff3d71, #ff3d71) 20.5% 0/18% 12%,
+    linear-gradient(#ff3d71, #ff3d71) 41% 0/18% 12%,
+    linear-gradient(#ff3d71, #ff3d71) 61.5% 0/18% 12%,
+    linear-gradient(#ff3d71, #ff3d71) 82% 0/18% 12%,
+    linear-gradient(#ffd54f, #ffd54f) 0 16%/18% 12%,
+    linear-gradient(#ffd54f, #ffd54f) 20.5% 16%/18% 12%,
+    linear-gradient(#ffd54f, #ffd54f) 41% 16%/18% 12%,
+    linear-gradient(#ffd54f, #ffd54f) 61.5% 16%/18% 12%,
+    linear-gradient(#ffd54f, #ffd54f) 82% 16%/18% 12%,
+    linear-gradient(#b388ff, #b388ff) 0 32%/18% 12%,
+    linear-gradient(#b388ff, #b388ff) 20.5% 32%/18% 12%,
+    linear-gradient(#b388ff, #b388ff) 41% 32%/18% 12%,
+    linear-gradient(#b388ff, #b388ff) 61.5% 32%/18% 12%,
+    linear-gradient(#b388ff, #b388ff) 82% 32%/18% 12%,
+    /* pelota */ radial-gradient(circle, #fff 0 60%, transparent 62%) 58% 72%/8%
+      8%,
+    /* paleta */ linear-gradient(#00f5ff, #00f5ff) 36% 96%/28% 5%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 8px rgba(179, 136, 255, 0.45));
+  image-rendering: pixelated;
+}
+
 .cover-snake {
   background: linear-gradient(135deg, #003a2a, #0a0a18);
 }

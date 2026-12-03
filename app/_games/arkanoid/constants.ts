@@ -1,0 +1,72 @@
+export const CANVAS_W = 800;
+export const CANVAS_H = 600;
+
+export const PADDLE_SPEED = 400;
+export const PADDLE_W = 81;
+export const PADDLE_H = 14;
+export const PADDLE_Y = 560;
+
+export const BALL_SIZE = 16;
+export const BASE_BALL_VX = 200;
+export const BASE_BALL_VY = -300;
+
+export const BLOCK_COLS = 10;
+export const BLOCK_ROWS = 6;
+export const BLOCK_W = 64;
+export const BLOCK_H = 24;
+export const BLOCKS_ORIGIN_X = (CANVAS_W - BLOCK_COLS * BLOCK_W) / 2;
+export const BLOCKS_ORIGIN_Y = 80;
+
+export const TOTAL_LEVELS = 5;
+export const INITIAL_LIVES = 3;
+export const POINTS_PER_BLOCK = 10;
+
+export const MAX_DT = 0.05;
+export const GAME_OVER_DELAY = 2;
+
+export const PAUSE_BTN_W = 60;
+export const PAUSE_BTN_H = 40;
+export const PAUSE_BTN_GAP = 12;
+export const PAUSE_BTN_Y = 340;
+export const PAUSE_BTN_ROW_X =
+  (CANVAS_W -
+    (TOTAL_LEVELS * PAUSE_BTN_W + (TOTAL_LEVELS - 1) * PAUSE_BTN_GAP)) /
+  2;
+
+export const SPRITESHEET_SRC = "/games/arkanoid/spritesheet-breakout.png";
+export const BOUNCE_SOUND_SRC = "/games/arkanoid/ball-bounce.mp3";
+export const BREAK_SOUND_SRC = "/games/arkanoid/break-sound.mp3";
+
+export type BlockColor =
+  "gray" | "red" | "yellow" | "cyan" | "magenta" | "hotpink" | "green";
+
+export type Frame = { sx: number; sy: number; sw: number; sh: number };
+
+const explosionRow = (sy: number): Frame[] =>
+  [256, 288, 320, 352].map((sx) => ({ sx, sy, sw: 32, sh: 16 }));
+
+export const EXPLOSION_FRAMES: Record<BlockColor, Frame[]> = {
+  red: explosionRow(176),
+  cyan: explosionRow(192),
+  green: explosionRow(208),
+  magenta: explosionRow(224),
+  yellow: explosionRow(240),
+  hotpink: explosionRow(256),
+  gray: explosionRow(176),
+};
+
+export const EXPLOSION_DURATION = 150;
+
+export const SPRITES = {
+  paddle: { sx: 32, sy: 112, sw: 162, sh: 14 } as Frame,
+  ball: { sx: 32, sy: 32, sw: 16, sh: 16 } as Frame,
+  blocks: {
+    gray: { sx: 32, sy: 288, sw: 32, sh: 16 },
+    red: { sx: 32, sy: 176, sw: 32, sh: 16 },
+    yellow: { sx: 32, sy: 240, sw: 32, sh: 16 },
+    cyan: { sx: 32, sy: 192, sw: 32, sh: 16 },
+    magenta: { sx: 32, sy: 224, sw: 32, sh: 16 },
+    hotpink: { sx: 32, sy: 256, sw: 32, sh: 16 },
+    green: { sx: 32, sy: 208, sw: 32, sh: 16 },
+  } as Record<BlockColor, Frame>,
+};
