@@ -1,6 +1,6 @@
 # SPEC 07 — Juego Tetris jugable con leaderboard
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 05, SPEC 06
 > **Date:** 2026-12-03
 > **Objective:** Portar a TypeScript el juego de canvas `references/started-games/03-tetris` como el juego real `tetris`, integrarlo en el reproductor y guardar su puntuación en Supabase.
@@ -196,50 +196,50 @@ El último paso no es "probar todo": eso son los criterios.
 
 Base:
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `/biblioteca` muestra una tarjeta más (10); buscar "tetris" deja 1; filtrar por PUZZLE incluye CAÍDA y TETRIS.
-- [ ] `/juegos/tetris` y `/juegos/tetris/jugar` responden 200; los juegos simulados (incluido `caida`) siguen mostrando el puntaje simulado y sin GUARDAR.
-- [ ] El home (`/`) muestra los mismos 6 juegos de antes.
-- [ ] Al entrar a `/juegos/tetris/jugar` el canvas muestra el tablero vacío con una pieza en la fila 0, la siguiente pieza en NEXT, SCORE 0, LINES 0, LEVEL 1; el HUD de React muestra 0, 1 vida (`♥`) y nivel 01, sin parpadeo de 3 vidas.
-- [ ] `←` `→` `↑` `X` `↓` y `Espacio` funcionan y la página no hace scroll al pulsarlos.
-- [ ] PAUSA congela el juego y muestra "EN PAUSA"; REANUDAR continúa sin salto ni caída brusca de la pieza.
-- [ ] Cambiar de pestaña pausa el motor y volver no provoca un salto.
-- [ ] Al terminar la partida el canvas muestra el overlay GAME OVER ~2 s y luego se abre el modal FIN DEL JUEGO con la puntuación final.
-- [ ] Ninguna tecla reinicia desde el overlay de fin.
-- [ ] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre funciona.
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'tetris'`, el nombre y la puntuación, y muestra "PUNTUACIÓN GUARDADA".
-- [ ] Si la inserción falla, el modal muestra error y permite reintentar sin perder nombre ni puntuación; el botón no se pulsa dos veces mientras guarda.
-- [ ] JUGAR DE NUEVO reinicia al estado inicial (tablero vacío, 0, 1 vida, nivel 01); VOLVER AL VAULT navega a `/biblioteca`.
-- [ ] El salón muestra una tab más, TETRIS (vacía o con podio y filas), y `/juegos/tetris` muestra el leaderboard y "Partidas" y "Mejor global" reales.
-- [ ] Salir con SALIR y volver no duplica el bucle ni las acciones por pulsación (una pulsación de `←` mueve una columna).
-- [ ] La consola no muestra errores ni warnings de hidratación en `/juegos/tetris/jugar`.
-- [ ] A 375 px el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
-- [ ] `grep -r "references/started-games" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
-- [ ] `get_advisors` (security) no reporta tablas sin RLS.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `/biblioteca` muestra una tarjeta más (10); buscar "tetris" deja 1; filtrar por PUZZLE incluye CAÍDA y TETRIS.
+- [x] `/juegos/tetris` y `/juegos/tetris/jugar` responden 200; los juegos simulados (incluido `caida`) siguen mostrando el puntaje simulado y sin GUARDAR.
+- [x] El home (`/`) muestra los mismos 6 juegos de antes.
+- [x] Al entrar a `/juegos/tetris/jugar` el canvas muestra el tablero vacío con una pieza en la fila 0, la siguiente pieza en NEXT, SCORE 0, LINES 0, LEVEL 1; el HUD de React muestra 0, 1 vida (`♥`) y nivel 01, sin parpadeo de 3 vidas.
+- [x] `←` `→` `↑` `X` `↓` y `Espacio` funcionan y la página no hace scroll al pulsarlos.
+- [x] PAUSA congela el juego y muestra "EN PAUSA"; REANUDAR continúa sin salto ni caída brusca de la pieza.
+- [x] Cambiar de pestaña pausa el motor y volver no provoca un salto.
+- [x] Al terminar la partida el canvas muestra el overlay GAME OVER ~2 s y luego se abre el modal FIN DEL JUEGO con la puntuación final.
+- [x] Ninguna tecla reinicia desde el overlay de fin.
+- [x] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre funciona.
+- [x] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'tetris'`, el nombre y la puntuación, y muestra "PUNTUACIÓN GUARDADA".
+- [x] Si la inserción falla, el modal muestra error y permite reintentar sin perder nombre ni puntuación; el botón no se pulsa dos veces mientras guarda.
+- [x] JUGAR DE NUEVO reinicia al estado inicial (tablero vacío, 0, 1 vida, nivel 01); VOLVER AL VAULT navega a `/biblioteca`.
+- [x] El salón muestra una tab más, TETRIS (vacía o con podio y filas), y `/juegos/tetris` muestra el leaderboard y "Partidas" y "Mejor global" reales.
+- [x] Salir con SALIR y volver no duplica el bucle ni las acciones por pulsación (una pulsación de `←` mueve una columna).
+- [x] La consola no muestra errores ni warnings de hidratación en `/juegos/tetris/jugar`.
+- [x] A 375 px el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
+- [x] `grep -r "references/started-games" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
+- [x] `get_advisors` (security) no reporta tablas sin RLS.
 
 Generalización (Paso 1):
 
-- [ ] `/juegos/asteroides/jugar` se juega, pausa, termina y guarda igual que antes, con 3 vidas iniciales y su línea de controles.
-- [ ] `grep -r "isAsteroids\|REAL_GAME_ID\|AsteroidsCanvas" app` no devuelve resultados y `app/_components/asteroids-canvas.tsx` no existe.
+- [x] `/juegos/asteroides/jugar` se juega, pausa, termina y guarda igual que antes, con 3 vidas iniciales y su línea de controles.
+- [x] `grep -r "isAsteroids\|REAL_GAME_ID\|AsteroidsCanvas" app` no devuelve resultados y `app/_components/asteroids-canvas.tsx` no existe.
 
 Propios de Tetris:
 
-- [ ] El tablero es 10×20 y cada celda del canvas mide 30 px internos; el tablero queda centrado en el canvas 800×600.
-- [ ] Se generan las 8 piezas, incluida la tuerca N gris (anillo 3×3 con hueco central); no existe ninguna otra.
-- [ ] La pieza nueva aparece en `y = 0` con `x = 3` si es I, `x = 4` si es O y `x = 4` si es de 3 columnas.
-- [ ] `←` y `→` mueven una columna y no atraviesan paredes ni bloques fijos.
-- [ ] `↑` y `X` rotan en sentido horario; pegada a una pared, la pieza se desplaza según los kicks `[0, -1, 1, -2, 2]` o no gira si ninguno cabe.
-- [ ] `↓` baja una fila y suma 1 punto; con la pieza apoyada la fija sin sumar.
-- [ ] `Espacio` baja la pieza hasta la pieza fantasma, la fija y suma 2 puntos por celda recorrida.
-- [ ] La pieza fantasma (alpha 0.2) siempre marca la posición donde aterrizará la pieza actual.
-- [ ] La caída automática es de 1 fila por segundo en el nivel 1 y no suma puntos.
-- [ ] Limpiar 1, 2, 3 y 4 líneas a la vez suma 100, 300, 500 y 800 por el nivel vigente antes de recalcularlo (p. ej. 4 líneas en nivel 1 = 800; en nivel 2 = 1600).
-- [ ] El nivel sube a 2 al llegar a 10 líneas, el HUD de React muestra 02 y la caída pasa a 910 ms; en el nivel 11 el intervalo es 100 ms y no baja de ahí.
-- [ ] La vista NEXT muestra la pieza que aparecerá a continuación y se actualiza al fijar cada pieza.
-- [ ] Si la pieza nueva colisiona al aparecer, la partida termina: el canvas dibuja el tablero final y el overlay GAME OVER con `Puntuación: N`, el HUD de React pasa a `—` en vidas y 2 s después se abre el modal.
-- [ ] La puntuación mostrada y enviada nunca supera 1.000.000 (`MAX_SCORE`); con la puntuación en el tope, el siguiente cambio de score no la aumenta.
-- [ ] La línea de controles `← → MOVER · ↑ / X ROTAR · ↓ BAJAR · ESPACIO CAÍDA` aparece en `/juegos/tetris/jugar` y no en los juegos simulados.
-- [ ] `P` no pausa ni hace nada en el juego; no existe botón Reiniciar ni toggle de tema; `localStorage['tetris-theme']` no se crea.
+- [x] El tablero es 10×20 y cada celda del canvas mide 30 px internos; el tablero queda centrado en el canvas 800×600.
+- [x] Se generan las 8 piezas, incluida la tuerca N gris (anillo 3×3 con hueco central); no existe ninguna otra.
+- [x] La pieza nueva aparece en `y = 0` con `x = 3` si es I, `x = 4` si es O y `x = 4` si es de 3 columnas.
+- [x] `←` y `→` mueven una columna y no atraviesan paredes ni bloques fijos.
+- [x] `↑` y `X` rotan en sentido horario; pegada a una pared, la pieza se desplaza según los kicks `[0, -1, 1, -2, 2]` o no gira si ninguno cabe.
+- [x] `↓` baja una fila y suma 1 punto; con la pieza apoyada la fija sin sumar.
+- [x] `Espacio` baja la pieza hasta la pieza fantasma, la fija y suma 2 puntos por celda recorrida.
+- [x] La pieza fantasma (alpha 0.2) siempre marca la posición donde aterrizará la pieza actual.
+- [x] La caída automática es de 1 fila por segundo en el nivel 1 y no suma puntos.
+- [x] Limpiar 1, 2, 3 y 4 líneas a la vez suma 100, 300, 500 y 800 por el nivel vigente antes de recalcularlo (p. ej. 4 líneas en nivel 1 = 800; en nivel 2 = 1600).
+- [x] El nivel sube a 2 al llegar a 10 líneas, el HUD de React muestra 02 y la caída pasa a 910 ms; en el nivel 11 el intervalo es 100 ms y no baja de ahí.
+- [x] La vista NEXT muestra la pieza que aparecerá a continuación y se actualiza al fijar cada pieza.
+- [x] Si la pieza nueva colisiona al aparecer, la partida termina: el canvas dibuja el tablero final y el overlay GAME OVER con `Puntuación: N`, el HUD de React pasa a `—` en vidas y 2 s después se abre el modal.
+- [x] La puntuación mostrada y enviada nunca supera 1.000.000 (`MAX_SCORE`); con la puntuación en el tope, el siguiente cambio de score no la aumenta.
+- [x] La línea de controles `← → MOVER · ↑ / X ROTAR · ↓ BAJAR · ESPACIO CAÍDA` aparece en `/juegos/tetris/jugar` y no en los juegos simulados.
+- [x] `P` no pausa ni hace nada en el juego; no existe botón Reiniciar ni toggle de tema; `localStorage['tetris-theme']` no se crea.
 
 ## Decisiones tomadas y descartadas
 
