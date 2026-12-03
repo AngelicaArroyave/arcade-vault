@@ -1,12 +1,35 @@
-import type { ScoreRow } from "../_data/scores";
+import type { ScoreRow } from "../_lib/scores";
 
-export function Leaderboard({ scores }: { scores: ScoreRow[] }) {
+export function Leaderboard({
+  scores,
+  error = false,
+  loading = false,
+}: {
+  scores: ScoreRow[];
+  error?: boolean;
+  loading?: boolean;
+}) {
   return (
     <div className="leaderboard">
       <h3>MEJORES PUNTUACIONES</h3>
+      {loading && (
+        <p className="pixel" style={{ fontSize: 10 }}>
+          CARGANDO…
+        </p>
+      )}
+      {error && (
+        <p className="pixel" role="alert" style={{ fontSize: 10 }}>
+          NO SE PUDO CARGAR EL RANKING.
+        </p>
+      )}
+      {!loading && !error && scores.length === 0 && (
+        <p className="pixel" style={{ fontSize: 10 }}>
+          AÚN NO HAY PUNTUACIONES.
+        </p>
+      )}
       {scores.map((r, i) => (
         <div
-          key={r.name}
+          key={r.rank}
           className={
             "lb-row" +
             (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")
