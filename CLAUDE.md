@@ -23,7 +23,7 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - Env vars (`.env.local`, template in `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Read them statically (`process.env.NEXT_PUBLIC_...`) so Next inlines them.
 - Never use or add the `service_role` key.
 - `GET /api/supabase/health` checks URL + key (200 / 503 `MISSING_ENV` / 502 `SUPABASE_UNREACHABLE`).
-- Pending for the auth spec: `proxy.ts` to refresh sessions. Mock session (`av_user`, `av_scores` in `localStorage`) is still in use.
+- Pending for the auth spec: `proxy.ts` to refresh sessions. Mock session (`av_user` in `localStorage`) is still in use. Scores live in Supabase (`games`, `scores`; migrations in `supabase/migrations/`): reads in `app/_lib/scores.ts` (server only), writes from the browser client in `game-player.tsx` (only `asteroides`). No auth: author is a free-text name.
 
 ## Skills
 

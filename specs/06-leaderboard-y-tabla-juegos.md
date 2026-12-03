@@ -1,6 +1,6 @@
 # SPEC 06 — Tabla de juegos y leaderboard real en Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 05
 > **Date:** 2026-12-02
 > **Objective:** Crear en Supabase las tablas `games` (solo `asteroides`) y `scores`, y que el modal de fin de partida guarde en ellas y el salón y el detalle del juego muestren el leaderboard real.
@@ -136,28 +136,28 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/01-app/` las guías de `c
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `list_tables` muestra `games` y `scores` con RLS activa, y `get_advisors` (security) no reporta tablas sin RLS.
-- [ ] `select id from games` devuelve exactamente una fila: `asteroides`.
-- [ ] Con la llave publicable, un `insert` en `scores` válido funciona; `update` y `delete` sobre `scores` y `insert` en `games` son rechazados.
-- [ ] Un `insert` con `score = -1`, `score = 1000001`, `player_name` vacío, `player_name` de 21 caracteres o `game_id` inexistente falla.
-- [ ] Con `scores` vacía, `/salon` responde 200 con una sola tab ASTEROIDES y un estado vacío; no hay podio ni filas inventadas.
-- [ ] Tras guardar 3 puntuaciones distintas, `/salon` muestra el podio y la tabla ordenados de mayor a menor, con nombre, puntuación y fecha `dd/mm/aaaa` correctos.
-- [ ] Dos puntuaciones iguales se ordenan con la más antigua primero.
-- [ ] La tabla del salón muestra como máximo 12 filas y el detalle como máximo 10.
-- [ ] `/juegos/asteroides` muestra el leaderboard real y "Partidas" igual al número de filas de `scores` y "Mejor global" igual a su `max(score)` (0 y 0 si está vacía).
-- [ ] `/juegos/rocas` y el resto de juegos simulados responden 200, conservan `plays` y `best` mock y muestran el leaderboard vacío, sin datos inventados.
-- [ ] En `/juegos/asteroides/jugar`, GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'asteroides'`, el nombre y la puntuación del modal, y muestra "PUNTUACIÓN GUARDADA".
-- [ ] Si falla la inserción (por ejemplo, sin red), el modal muestra un mensaje de error y permite reintentar sin perder el nombre ni la puntuación.
-- [ ] El botón GUARDAR PUNTUACIÓN no se puede pulsar dos veces mientras se guarda (una sola fila por clic).
-- [ ] En `/juegos/caida/jugar` (y los demás simulados) el modal FIN DEL JUEGO no ofrece GUARDAR PUNTUACIÓN.
-- [ ] `localStorage["av_scores"]` no se crea ni se modifica al guardar; `av_user` conserva su comportamiento.
-- [ ] `grep -r "seededScores\|av_scores" app` no devuelve resultados.
-- [ ] `grep -r "service_role" app` no devuelve resultados.
-- [ ] `/`, `/biblioteca`, `/auth` y `/acerca-de` responden 200 y su contenido no cambia respecto a SPEC 05.
-- [ ] El salón a 375 px no tiene scroll horizontal.
-- [ ] La consola del navegador no muestra errores ni warnings de hidratación en `/salon`, `/juegos/asteroides` y `/juegos/asteroides/jugar`.
-- [ ] `CLAUDE.md` ya no describe `av_scores` como en uso.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `list_tables` muestra `games` y `scores` con RLS activa, y `get_advisors` (security) no reporta tablas sin RLS.
+- [x] `select id from games` devuelve exactamente una fila: `asteroides`.
+- [x] Con la llave publicable, un `insert` en `scores` válido funciona; `update` y `delete` sobre `scores` y `insert` en `games` son rechazados.
+- [x] Un `insert` con `score = -1`, `score = 1000001`, `player_name` vacío, `player_name` de 21 caracteres o `game_id` inexistente falla.
+- [x] Con `scores` vacía, `/salon` responde 200 con una sola tab ASTEROIDES y un estado vacío; no hay podio ni filas inventadas.
+- [x] Tras guardar 3 puntuaciones distintas, `/salon` muestra el podio y la tabla ordenados de mayor a menor, con nombre, puntuación y fecha `dd/mm/aaaa` correctos.
+- [x] Dos puntuaciones iguales se ordenan con la más antigua primero.
+- [x] La tabla del salón muestra como máximo 12 filas y el detalle como máximo 10.
+- [x] `/juegos/asteroides` muestra el leaderboard real y "Partidas" igual al número de filas de `scores` y "Mejor global" igual a su `max(score)` (0 y 0 si está vacía).
+- [x] `/juegos/rocas` y el resto de juegos simulados responden 200, conservan `plays` y `best` mock y muestran el leaderboard vacío, sin datos inventados.
+- [x] En `/juegos/asteroides/jugar`, GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'asteroides'`, el nombre y la puntuación del modal, y muestra "PUNTUACIÓN GUARDADA".
+- [x] Si falla la inserción (por ejemplo, sin red), el modal muestra un mensaje de error y permite reintentar sin perder el nombre ni la puntuación.
+- [x] El botón GUARDAR PUNTUACIÓN no se puede pulsar dos veces mientras se guarda (una sola fila por clic).
+- [x] En `/juegos/caida/jugar` (y los demás simulados) el modal FIN DEL JUEGO no ofrece GUARDAR PUNTUACIÓN.
+- [x] `localStorage["av_scores"]` no se crea ni se modifica al guardar; `av_user` conserva su comportamiento.
+- [x] `grep -r "seededScores\|av_scores" app` no devuelve resultados.
+- [x] `grep -r "service_role" app` no devuelve resultados.
+- [x] `/`, `/biblioteca`, `/auth` y `/acerca-de` responden 200 y su contenido no cambia respecto a SPEC 05.
+- [x] El salón a 375 px no tiene scroll horizontal.
+- [x] La consola del navegador no muestra errores ni warnings de hidratación en `/salon`, `/juegos/asteroides` y `/juegos/asteroides/jugar`.
+- [x] `CLAUDE.md` ya no describe `av_scores` como en uso.
 
 ## Decisiones tomadas y descartadas
 
