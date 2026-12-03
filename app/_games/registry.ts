@@ -1,3 +1,4 @@
+import { createArkanoidGame } from "./arkanoid/engine";
 import { createAsteroidsGame } from "./asteroids/engine";
 import { createTetrisGame } from "./tetris/engine";
 import type { GameCallbacks, GameEngine } from "./types";
@@ -24,5 +25,12 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 1,
     controls: "← → MOVER · ↑ / X ROTAR · ↓ BAJAR · ESPACIO CAÍDA",
+  },
+  arkanoid: {
+    create: createArkanoidGame,
+    width: 800,
+    height: 600,
+    lives: 3,
+    controls: "RATÓN / ← → MOVER · P / ESC PAUSA",
   },
 };
