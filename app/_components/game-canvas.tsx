@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {
-  createAsteroidsGame,
-  type AsteroidsCallbacks,
-  type AsteroidsGame,
-} from "../_games/asteroids/engine";
-import { W, H } from "../_games/asteroids/constants";
+import type { GameCallbacks, GameEngine } from "../_games/types";
 
-type Props = AsteroidsCallbacks & {
+type Props = GameCallbacks & {
+  create: (c: HTMLCanvasElement, cb: GameCallbacks) => GameEngine;
+  width: number;
+  height: number;
   paused: boolean;
   restartToken: number;
 };
 
-export function AsteroidsCanvas({
+export function GameCanvas({
+  create,
+  width,
+  height,
   paused,
   restartToken,
   onScore,
@@ -22,10 +23,10 @@ export function AsteroidsCanvas({
   onGameOver,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const gameRef = useRef<AsteroidsGame | null>(null);
+  const gameRef = useRef<GameEngine | null>(null);
   const pausedRef = useRef(paused);
   const tokenRef = useRef(restartToken);
-  const cbRef = useRef<AsteroidsCallbacks>({
+  const cbRef = useRef<GameCallbacks>({
     onScore,
     onLives,
     onLevel,
@@ -42,7 +43,7 @@ export function AsteroidsCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const game = createAsteroidsGame(canvas, {
+    const game = create(canvas, {
       onScore: (v) => cbRef.current.onScore(v),
       onLives: (v) => cbRef.current.onLives(v),
       onLevel: (v) => cbRef.current.onLevel(v),
@@ -54,7 +55,7 @@ export function AsteroidsCanvas({
       game.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [create]);
 
   useEffect(() => {
     gameRef.current?.setPaused(paused);
@@ -69,8 +70,8 @@ export function AsteroidsCanvas({
   return (
     <canvas
       ref={canvasRef}
-      width={W}
-      height={H}
+      width={width}
+      height={height}
       style={{ width: "100%", height: "100%", display: "block" }}
     />
   );

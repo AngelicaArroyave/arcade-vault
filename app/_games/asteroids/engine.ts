@@ -14,19 +14,7 @@ import {
   type Keys,
 } from "./entities";
 import { dist, rand } from "./utils";
-
-export type AsteroidsCallbacks = {
-  onScore: (score: number) => void;
-  onLives: (lives: number) => void;
-  onLevel: (level: number) => void;
-  onGameOver: (finalScore: number) => void; // ~2 s después de perder la última vida
-};
-
-export type AsteroidsGame = {
-  setPaused: (paused: boolean) => void; // pausa del reproductor (PAUSA / FIN / modal)
-  restart: () => void; // equivale a initGame()
-  destroy: () => void; // cancela rAF y quita listeners
-};
+import type { GameCallbacks, GameEngine } from "../types";
 
 type State = "playing" | "dead" | "gameover";
 
@@ -35,8 +23,8 @@ const GAME_OVER_DELAY = 2;
 
 export function createAsteroidsGame(
   canvas: HTMLCanvasElement,
-  callbacks: AsteroidsCallbacks,
-): AsteroidsGame {
+  callbacks: GameCallbacks,
+): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     return { setPaused: () => {}, restart: () => {}, destroy: () => {} };

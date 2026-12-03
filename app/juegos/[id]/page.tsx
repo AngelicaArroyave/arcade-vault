@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GAMES } from "../../_data/games";
+import { REAL_GAMES } from "../../_games/registry";
 import { Leaderboard } from "../../_components/leaderboard";
 import {
   getGameStats,
@@ -9,8 +10,6 @@ import {
   getTopScores,
   type ScoreRow,
 } from "../../_lib/scores";
-
-const REAL_GAME_ID = "asteroides";
 
 export function generateStaticParams() {
   return GAMES.map((g) => ({ id: g.id }));
@@ -102,7 +101,7 @@ export default async function GameDetailPage({
           </div>
           <h2 className="neon-cyan">{game.title}</h2>
           <p>{game.long}</p>
-          {game.id === REAL_GAME_ID ? (
+          {game.id in REAL_GAMES ? (
             <Suspense fallback={<StatStrip plays="…" best="…" />}>
               <LiveStatStrip gameId={game.id} />
             </Suspense>
