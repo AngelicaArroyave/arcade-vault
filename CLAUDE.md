@@ -27,6 +27,8 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 
 ## Skills
 
+`/add-game <carpeta de references/started-games | descripción>` (`.claude/skills/add-game/`) genera la spec para añadir un juego real con leaderboard. Se implementa luego con `/spec-impl`.
+
 Usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
 
 ```bash
