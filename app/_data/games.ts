@@ -113,6 +113,17 @@ export const GAMES: Game[] = [
     best: 18600,
     plays: "3.1K",
   },
+  {
+    id: "tetris",
+    title: "TETRIS",
+    short: "Encaja ocho piezas y limpia líneas.",
+    long: "Ocho piezas caen sobre un tablero de 10 por 20: las siete clásicas y una tuerca hueca. Muévelas, rótalas y déjalas caer para completar líneas. Cada 10 líneas sube el nivel y la caída se acelera. Flechas para mover, rotar y bajar, Espacio para caída instantánea.",
+    cat: "PUZZLE",
+    cover: "cover-tetris",
+    color: "green",
+    best: 61400,
+    plays: "2.4K",
+  },
 ];
 
 export const CATS: ("TODOS" | GameCategory)[] = [

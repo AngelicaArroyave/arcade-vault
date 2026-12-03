@@ -723,6 +723,35 @@ a {
   image-rendering: pixelated;
 }
 
+.cover-tetris {
+  background: radial-gradient(circle at 50% 100%, #0d2a2a, #0a0a18);
+}
+.cover-tetris::after {
+  content: "";
+  position: absolute;
+  inset: 15% 32% 0 32%;
+  background:
+    linear-gradient(#4dd0e1, #4dd0e1) 0 0/20% 25%,
+    linear-gradient(#4dd0e1, #4dd0e1) 20% 0/20% 25%,
+    linear-gradient(#4dd0e1, #4dd0e1) 40% 0/20% 25%,
+    linear-gradient(#4dd0e1, #4dd0e1) 60% 0/20% 25%,
+    linear-gradient(#ba68c8, #ba68c8) 20% 25%/20% 25%,
+    linear-gradient(#ba68c8, #ba68c8) 40% 25%/20% 25%,
+    linear-gradient(#ba68c8, #ba68c8) 60% 25%/20% 25%,
+    linear-gradient(#ba68c8, #ba68c8) 40% 50%/20% 25%,
+    linear-gradient(#ffd54f, #ffd54f) 0 50%/20% 25%,
+    linear-gradient(#ffd54f, #ffd54f) 20% 50%/20% 25%,
+    linear-gradient(#ffd54f, #ffd54f) 0 75%/20% 25%,
+    linear-gradient(#ffd54f, #ffd54f) 20% 75%/20% 25%,
+    linear-gradient(#81c784, #81c784) 40% 75%/20% 25%,
+    linear-gradient(#81c784, #81c784) 60% 75%/20% 25%,
+    linear-gradient(#81c784, #81c784) 60% 50%/20% 25%,
+    linear-gradient(#ffb74d, #ffb74d) 80% 75%/20% 25%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 8px rgba(77, 208, 225, 0.4));
+  image-rendering: pixelated;
+}
+
 .cover-snake {
   background: linear-gradient(135deg, #003a2a, #0a0a18);
 }
