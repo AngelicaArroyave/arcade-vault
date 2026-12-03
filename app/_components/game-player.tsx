@@ -5,14 +5,15 @@ import Link from "next/link";
 import type { Game } from "../_data/games";
 import { useSession } from "../_providers/session-provider";
 import { createClient } from "../_lib/supabase/client";
-import { AsteroidsCanvas } from "./asteroids-canvas";
+import { REAL_GAMES } from "../_games/registry";
+import { GameCanvas } from "./game-canvas";
 
 const LEVEL_STEP = 2500;
 
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
   const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
+  const [lives, setLives] = useState(REAL_GAMES[game.id]?.lives ?? 3);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -22,19 +23,19 @@ export function GamePlayer({ game }: { game: Game }) {
   const [engineLevel, setEngineLevel] = useState(1);
   const [restartToken, setRestartToken] = useState(0);
 
-  const isAsteroids = game.id === "asteroides";
+  const real = REAL_GAMES[game.id];
 
   const name = nameDraft ?? user?.name ?? "INVITADO";
-  const level = isAsteroids ? engineLevel : 1 + Math.floor(score / LEVEL_STEP);
+  const level = real ? engineLevel : 1 + Math.floor(score / LEVEL_STEP);
 
   useEffect(() => {
-    if (isAsteroids || over || paused) return;
+    if (real || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isAsteroids, over, paused]);
+  }, [real, over, paused]);
 
   const handleSave = async () => {
     if (saving) return;
@@ -60,14 +61,14 @@ export function GamePlayer({ game }: { game: Game }) {
 
   const restart = () => {
     setScore(0);
-    setLives(3);
+    setLives(real?.lives ?? 3);
     setPaused(false);
     setOver(false);
     setSaved(false);
     setSaving(false);
     setSaveError(false);
     setEngineLevel(1);
-    if (isAsteroids) setRestartToken((t) => t + 1);
+    if (real) setRestartToken((t) => t + 1);
   };
 
   return (
@@ -108,8 +109,11 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isAsteroids ? (
-            <AsteroidsCanvas
+          {real ? (
+            <GameCanvas
+              create={real.create}
+              width={real.width}
+              height={real.height}
               paused={paused || over}
               restartToken={restartToken}
               onScore={setScore}
@@ -155,7 +159,7 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>{game.title} · CRT-83 · 60 HZ</span>
           <span>CARGA · 1MB</span>
         </div>
-        {isAsteroids && (
+        {real && (
           <div
             className="mono"
             style={{
@@ -166,7 +170,7 @@ export function GamePlayer({ game }: { game: Game }) {
               letterSpacing: "0.16em",
             }}
           >
-            ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR
+            {real.controls}
           </div>
         )}
       </div>
@@ -177,7 +181,7 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {isAsteroids &&
+            {real &&
               (!saved ? (
                 <>
                   <div className="input-row">

@@ -1,0 +1,20 @@
+import { createAsteroidsGame } from "./asteroids/engine";
+import type { GameCallbacks, GameEngine } from "./types";
+
+export type RealGame = {
+  create: (c: HTMLCanvasElement, cb: GameCallbacks) => GameEngine;
+  width: number;
+  height: number;
+  lives: number; // vidas iniciales del HUD de React (evita parpadeo antes del primer callback)
+  controls: string; // línea de ayuda bajo la pantalla CRT
+};
+
+export const REAL_GAMES: Record<string, RealGame> = {
+  asteroides: {
+    create: createAsteroidsGame,
+    width: 800,
+    height: 600,
+    lives: 3,
+    controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR",
+  },
+};
