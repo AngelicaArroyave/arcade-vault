@@ -1,4 +1,4 @@
-// Valores idénticos a references/started-games/03-tetris/game.js
+// Valores idénticos al juego original en JavaScript plano (03-tetris/game.js)
 export const COLS = 10;
 export const ROWS = 20;
 export const BLOCK = 30;
