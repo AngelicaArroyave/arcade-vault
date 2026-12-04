@@ -124,6 +124,17 @@ export const GAMES: Game[] = [
     best: 61400,
     plays: "2.4K",
   },
+  {
+    id: "arkanoid",
+    title: "ARKANOID",
+    short: "Rebota la pelota y rompe cinco muros de bloques.",
+    long: "Mueve la paleta con el ratón o las flechas y rebota la pelota para romper todos los bloques. Son cinco niveles con patrones distintos y la pelota gana un 10 % de velocidad en cada uno. Tienes tres vidas: si la pelota cae, pierdes una.",
+    cat: "ARCADE",
+    cover: "cover-arkanoid",
+    color: "magenta",
+    best: 1840,
+    plays: "1.8K",
+  },
 ];
 
 export const CATS: ("TODOS" | GameCategory)[] = [
