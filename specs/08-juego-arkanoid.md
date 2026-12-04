@@ -1,6 +1,6 @@
 # SPEC 08 — Juego Arkanoid jugable con leaderboard
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-12-03
 > **Objective:** Portar a TypeScript el juego de canvas `references/started-games/04-arkanoid` como el juego real `arkanoid`, integrarlo en el reproductor y guardar su puntuación en Supabase.
@@ -188,49 +188,49 @@ El último paso no es "probar todo": eso son los criterios.
 
 Base:
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] `/biblioteca` muestra una tarjeta más (11); buscar "arkanoid" deja 1; filtrar por ARCADE incluye ARKANOID.
-- [ ] `/juegos/arkanoid` y `/juegos/arkanoid/jugar` responden 200; los juegos simulados (incluido `bloque-buster`) siguen mostrando el puntaje simulado y sin GUARDAR.
-- [ ] El home (`/`) muestra los mismos 6 juegos de antes.
-- [ ] Al entrar a `/juegos/arkanoid/jugar` el canvas muestra el nivel 1 (60 bloques en 6 filas de colores), la paleta centrada y la pelota en movimiento; el HUD del canvas muestra `Score: 0`, `Nivel: 1` y 3 bolas; el HUD de React muestra 0, 3 vidas y nivel 01.
-- [ ] `←` y `→` mueven la paleta y la página no hace scroll al pulsarlas.
-- [ ] PAUSA congela el juego y muestra "EN PAUSA"; REANUDAR continúa sin salto ni teclas pegadas.
-- [ ] Cambiar de pestaña pausa el motor y volver no provoca un salto.
-- [ ] Al terminar la partida el canvas muestra su overlay ~2 s y luego se abre el modal FIN DEL JUEGO con la puntuación final.
-- [ ] Ninguna tecla ni clic reinicia desde el overlay de fin.
-- [ ] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre funciona.
-- [ ] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'arkanoid'`, el nombre y la puntuación, y muestra "PUNTUACIÓN GUARDADA".
-- [ ] Si la inserción falla, el modal muestra error y permite reintentar sin perder nombre ni puntuación; el botón no se pulsa dos veces mientras guarda.
-- [ ] JUGAR DE NUEVO reinicia al estado inicial (nivel 1, 60 bloques, 0, 3 vidas, nivel 01); VOLVER AL VAULT navega a `/biblioteca`.
-- [ ] El salón muestra una tab más, ARKANOID (vacía o con podio y filas), y `/juegos/arkanoid` muestra el leaderboard y "Partidas" y "Mejor global" reales.
-- [ ] Salir con SALIR y volver no duplica el bucle ni el sonido: la pelota se mueve a la velocidad de una sola instancia y cada rebote suena una vez.
-- [ ] La consola no muestra errores ni warnings de hidratación en `/juegos/arkanoid/jugar`.
-- [ ] A 375 px el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
-- [ ] `grep -r "references/started-games" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
-- [ ] `get_advisors` (security) no reporta tablas sin RLS.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] `/biblioteca` muestra una tarjeta más (11); buscar "arkanoid" deja 1; filtrar por ARCADE incluye ARKANOID.
+- [x] `/juegos/arkanoid` y `/juegos/arkanoid/jugar` responden 200; los juegos simulados (incluido `bloque-buster`) siguen mostrando el puntaje simulado y sin GUARDAR.
+- [x] El home (`/`) muestra los mismos 6 juegos de antes.
+- [x] Al entrar a `/juegos/arkanoid/jugar` el canvas muestra el nivel 1 (60 bloques en 6 filas de colores), la paleta centrada y la pelota en movimiento; el HUD del canvas muestra `Score: 0`, `Nivel: 1` y 3 bolas; el HUD de React muestra 0, 3 vidas y nivel 01.
+- [x] `←` y `→` mueven la paleta y la página no hace scroll al pulsarlas.
+- [x] PAUSA congela el juego y muestra "EN PAUSA"; REANUDAR continúa sin salto ni teclas pegadas.
+- [x] Cambiar de pestaña pausa el motor y volver no provoca un salto.
+- [x] Al terminar la partida el canvas muestra su overlay ~2 s y luego se abre el modal FIN DEL JUEGO con la puntuación final.
+- [x] Ninguna tecla ni clic reinicia desde el overlay de fin.
+- [x] FIN abre el modal con el puntaje actual y detiene el juego; escribir espacios en el campo de nombre funciona.
+- [x] GUARDAR PUNTUACIÓN inserta una fila con `game_id = 'arkanoid'`, el nombre y la puntuación, y muestra "PUNTUACIÓN GUARDADA".
+- [x] Si la inserción falla, el modal muestra error y permite reintentar sin perder nombre ni puntuación; el botón no se pulsa dos veces mientras guarda.
+- [x] JUGAR DE NUEVO reinicia al estado inicial (nivel 1, 60 bloques, 0, 3 vidas, nivel 01); VOLVER AL VAULT navega a `/biblioteca`.
+- [x] El salón muestra una tab más, ARKANOID (vacía o con podio y filas), y `/juegos/arkanoid` muestra el leaderboard y "Partidas" y "Mejor global" reales.
+- [x] Salir con SALIR y volver no duplica el bucle ni el sonido: la pelota se mueve a la velocidad de una sola instancia y cada rebote suena una vez.
+- [x] La consola no muestra errores ni warnings de hidratación en `/juegos/arkanoid/jugar`.
+- [x] A 375 px el canvas ocupa el ancho de la pantalla CRT sin scroll horizontal.
+- [x] `grep -r "references/started-games" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
+- [x] `get_advisors` (security) no reporta tablas sin RLS.
 
 Propios de Arkanoid:
 
-- [ ] El canvas es 800×600 y los bloques miden 64×24 con origen en `x = 80`, `y = 80`.
-- [ ] Los 5 niveles tienen 60, 40, 30, 39 y 39 bloques y los patrones y colores de la tabla; el nivel 2 usa un bloque `gray` en la fila 0.
-- [ ] La pelota sale en movimiento al empezar cada nivel y tras perder una vida, con velocidad `(200, -300) × speed`: 200/−300 en el nivel 1 y 292/−438 en el nivel 5 (±1 px/s).
-- [ ] La pelota rebota en las paredes izquierda, derecha y techo, y atraviesa el suelo sin rebotar.
-- [ ] La pelota rebota en la paleta solo al bajar y siempre sale hacia arriba, sin importar el punto de impacto.
-- [ ] Romper un bloque suma 10 al HUD, invierte `vy` y lanza una explosión de 4 frames de 150 ms en total; solo se rompe un bloque por frame.
-- [ ] Al romper el último bloque de un nivel del 1 al 4 se carga el siguiente: el nivel del HUD de React sube a 02–05, la puntuación se conserva y la pelota vuelve a la paleta con la nueva velocidad.
-- [ ] Dejar caer la pelota resta una vida en ambos HUD y la pelota vuelve sobre la paleta; con 3 vidas perdidas el HUD de React pasa a `—` en vidas, el canvas dibuja el tablero final con `GAME OVER` y ~2 s después se abre el modal.
-- [ ] Al romper el último bloque del nivel 5 el canvas muestra `¡COMPLETASTE EL JUEGO!` y ~2 s después se abre el modal con la puntuación (máximo 2.080 con las vidas restantes sin cambiar).
-- [ ] El ratón mueve la paleta con la conversión de escala del canvas (a 375 px el puntero sigue a la paleta) y la paleta no sale de `0`–`719`.
-- [ ] `P` y `Escape` abren el overlay `PAUSA` del canvas con `Saltar al nivel:` y los botones 1–5 (el del nivel actual en `#f0c040`), congelan pelota y explosiones, y volver a pulsar `P` o `Escape` reanuda sin salto ni teclas pegadas.
-- [ ] Un clic en el botón N del overlay carga el nivel N (bloques del patrón N, velocidad `(200, -300) × speed`), conserva puntuación, vidas y paleta, cierra el overlay y el HUD de React muestra el nivel 0N.
-- [ ] Un clic fuera de los botones del overlay no hace nada, y con el juego sin pausar los clics en el canvas no hacen nada.
-- [ ] El selector funciona a 375 px: el clic acierta el botón correcto con el canvas escalado.
-- [ ] `P` y `Escape` no hacen nada tras GAME OVER ni tras la victoria, ni con PAUSA de la plataforma activa; escribir la letra `p` en el campo de nombre del modal no activa nada.
-- [ ] El ratón mueve la paleta también con el overlay de pausa abierto, como el original.
-- [ ] Saltar de nivel no cambia el tope: la puntuación sigue siendo 10 por bloque roto y nunca supera 2.080.
-- [ ] El sonido de rebote suena en paredes y paleta, el de rotura al romper un bloque, y no suena nada en pausa ni tras terminar.
-- [ ] Un rechazo de `play()` por autoplay no genera errores en consola.
-- [ ] La línea `RATÓN / ← → MOVER · P / ESC PAUSA` aparece en `/juegos/arkanoid/jugar` y no en los juegos simulados.
+- [x] El canvas es 800×600 y los bloques miden 64×24 con origen en `x = 80`, `y = 80`.
+- [x] Los 5 niveles tienen 60, 40, 30, 39 y 39 bloques y los patrones y colores de la tabla; el nivel 2 usa un bloque `gray` en la fila 0.
+- [x] La pelota sale en movimiento al empezar cada nivel y tras perder una vida, con velocidad `(200, -300) × speed`: 200/−300 en el nivel 1 y 292/−438 en el nivel 5 (±1 px/s).
+- [x] La pelota rebota en las paredes izquierda, derecha y techo, y atraviesa el suelo sin rebotar.
+- [x] La pelota rebota en la paleta solo al bajar y siempre sale hacia arriba, sin importar el punto de impacto.
+- [x] Romper un bloque suma 10 al HUD, invierte `vy` y lanza una explosión de 4 frames de 150 ms en total; solo se rompe un bloque por frame.
+- [x] Al romper el último bloque de un nivel del 1 al 4 se carga el siguiente: el nivel del HUD de React sube a 02–05, la puntuación se conserva y la pelota vuelve a la paleta con la nueva velocidad.
+- [x] Dejar caer la pelota resta una vida en ambos HUD y la pelota vuelve sobre la paleta; con 3 vidas perdidas el HUD de React pasa a `—` en vidas, el canvas dibuja el tablero final con `GAME OVER` y ~2 s después se abre el modal.
+- [x] Al romper el último bloque del nivel 5 el canvas muestra `¡COMPLETASTE EL JUEGO!` y ~2 s después se abre el modal con la puntuación (máximo 2.080 con las vidas restantes sin cambiar).
+- [x] El ratón mueve la paleta con la conversión de escala del canvas (a 375 px el puntero sigue a la paleta) y la paleta no sale de `0`–`719`.
+- [x] `P` y `Escape` abren el overlay `PAUSA` del canvas con `Saltar al nivel:` y los botones 1–5 (el del nivel actual en `#f0c040`), congelan pelota y explosiones, y volver a pulsar `P` o `Escape` reanuda sin salto ni teclas pegadas.
+- [x] Un clic en el botón N del overlay carga el nivel N (bloques del patrón N, velocidad `(200, -300) × speed`), conserva puntuación, vidas y paleta, cierra el overlay y el HUD de React muestra el nivel 0N.
+- [x] Un clic fuera de los botones del overlay no hace nada, y con el juego sin pausar los clics en el canvas no hacen nada.
+- [x] El selector funciona a 375 px: el clic acierta el botón correcto con el canvas escalado.
+- [x] `P` y `Escape` no hacen nada tras GAME OVER ni tras la victoria, ni con PAUSA de la plataforma activa; escribir la letra `p` en el campo de nombre del modal no activa nada.
+- [x] El ratón mueve la paleta también con el overlay de pausa abierto, como el original.
+- [x] Saltar de nivel no cambia el tope: la puntuación sigue siendo 10 por bloque roto y nunca supera 2.080.
+- [x] El sonido de rebote suena en paredes y paleta, el de rotura al romper un bloque, y no suena nada en pausa ni tras terminar.
+- [x] Un rechazo de `play()` por autoplay no genera errores en consola.
+- [x] La línea `RATÓN / ← → MOVER · P / ESC PAUSA` aparece en `/juegos/arkanoid/jugar` y no en los juegos simulados.
 
 ## Decisiones tomadas y descartadas
 
