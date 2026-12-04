@@ -135,6 +135,17 @@ export const GAMES: Game[] = [
     best: 1840,
     plays: "1.8K",
   },
+  {
+    id: "snake",
+    title: "SNAKE",
+    short: "Come frutas y crece sin morderte la cola.",
+    long: "Guía a la serpiente por una cuadrícula de 20 por 15 y come la fruta que aparece en cada turno. Cada fruta suma 10 puntos y alarga el cuerpo. Cada 5 frutas sube el nivel y la serpiente se acelera. Los bordes se atraviesan, pero si te muerdes, la partida termina. Flechas o WASD para girar.",
+    cat: "ARCADE",
+    cover: "cover-snake",
+    color: "green",
+    best: 1260,
+    plays: "1.2K",
+  },
 ];
 
 export const CATS: ("TODOS" | GameCategory)[] = [
