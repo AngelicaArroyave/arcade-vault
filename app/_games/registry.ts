@@ -1,5 +1,6 @@
 import { createArkanoidGame } from "./arkanoid/engine";
 import { createAsteroidsGame } from "./asteroids/engine";
+import { createSnakeGame } from "./snake/engine";
 import { createTetrisGame } from "./tetris/engine";
 import type { GameCallbacks, GameEngine } from "./types";
 
@@ -32,5 +33,12 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 3,
     controls: "RATÓN / ← → MOVER · P / ESC PAUSA",
+  },
+  snake: {
+    create: createSnakeGame,
+    width: 800,
+    height: 600,
+    lives: 1,
+    controls: "← ↑ → ↓ / WASD MOVER",
   },
 };
