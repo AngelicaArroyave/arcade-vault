@@ -4,7 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault: online games platform where players compete for points. Early stage — only the Create Next App scaffold exists (`app/layout.tsx`, `app/page.tsx`). README states the project follows Spec Driven Design via `/spec` and `/spec-impl` skills (installed with `npx skills@latest add Klerith/fernando-skills`).
+Arcade Vault: online games platform where players compete for points. Spanish UI, retro neon/CRT look. Built with Spec Driven Design: every feature is a spec in `specs/NN-slug.md` (01–09 implemented), written with `/spec` (or `/add-game` for games) and implemented with `/spec-impl`. Visual references live in `references/templates/` (JSX/HTML mockups); never import from `references/` in `app/`.
+
+## Commands
+
+- `npm run dev` — dev server (http://localhost:3000)
+- `npm run build` / `npm run start` — production build / serve
+- `npm run lint` — ESLint (flat config `eslint.config.mjs`, with `eslint-config-prettier`)
+- No test suite. Verify UI with the Playwright MCP (screenshots/logs land in `.playwright-mcp/`).
 
 ## Next.js version warning
 
@@ -13,23 +20,49 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 ## Config specifics
 
 - `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and `experimental.agentFeedback`. `cacheComponents` changes caching/dynamic rendering semantics — check docs before using data fetching or request APIs.
-- Tailwind v4 wired through Turbopack: `turbopack.rules` routes `*.css` via `@tailwindcss/turbopack`. Styles use `@import "tailwindcss"` and `@theme inline` in `app/globals.css` (no `tailwind.config`).
+- Tailwind v4 wired through Turbopack: `turbopack.rules` routes `*.css` via `@tailwindcss/turbopack`. Styles use `@import "tailwindcss"` and `@theme inline` in `app/globals.css` (no `tailwind.config`). Most styling is custom classes in `globals.css` (`btn`, `crt`, `cover-<id>`, `neon-*`…).
 - Path alias `@/*` → project root. TypeScript `strict`.
 - App Router only (`app/` dir).
+- Prettier (`.prettierrc.json`, `.prettierignore`).
+
+## Claude Code tooling
+
+- Hook `PostToolUse` (`.claude/settings.json`) on `Write|Edit|MultiEdit` runs `.claude/hooks/format-lint.mjs`: Prettier `--write` + `eslint --fix` on the edited file (skips `references/`, `node_modules`, `.next`…). Exits 2 with the errors if lint fails: fix them, don't bypass.
+- MCP (`.mcp.json`): `supabase` (HTTP, project-scoped). Use `apply_migration` for schema changes, `list_tables` before changing schema.
+- `specs/.spec-config.yml`: `AutoCreateBranch: true` (branch `spec-NN-slug`), `AutoCommitSteps: false`.
+
+## App structure
+
+- Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (mock login), `/acerca-de` (about + contact form), `not-found.tsx`.
+- `app/_components/` UI components; `app/_data/games.ts` (`GAMES` catalog, 12 entries; home shows `slice(0, 6)`) and `home.ts`; `app/_providers/session-provider.tsx` (mock session).
+- Contact: server action `app/acerca-de/actions.ts` + `POST /api/contact`, both use `_lib/contact-validation.ts` and `_lib/send-contact-email.ts` (simulated send; email domain `fail.test` forces failure).
+
+## Games
+
+- Real (playable) games: `asteroides`, `tetris`, `arkanoid`, `snake`. The other `GAMES` entries are simulated (fake score ticker in the player).
+- Each real game lives in `app/_games/<id>/` (`constants.ts`, `entities.ts`, `utils.ts`, `engine.ts`; arkanoid adds `levels.ts`). `engine.ts` exports `create<Name>Game(canvas, callbacks): GameEngine`.
+- Contract in `app/_games/types.ts`: `GameCallbacks` (`onScore`, `onLives`, `onLevel`, `onGameOver` ~2 s after losing) and `GameEngine` (`setPaused`, `restart`, `destroy`).
+- `app/_games/registry.ts` `REAL_GAMES[id]` = `{ create, width, height, lives, controls }` (800×600, 4:3 for `crt-screen`). Registering there makes `game-player.tsx` use the generic `game-canvas.tsx` (engine created only inside `useEffect`; no `Math.random`/`window` during render).
+- Platform owns pause, game-over modal and restart (JUGAR DE NUEVO); engines must not keep their own pause/restart keys.
+- Assets go to `public/games/<id>/` (arkanoid sprites/sounds, snake fruits).
+- Adding a game: `/add-game` spec → `/spec-impl`. Touches `_games/<id>/`, `registry.ts`, a new entry at the end of `GAMES`, a `cover-<id>` style, and a seed migration for `games`.
+- See 05-arcade-vault\references\implemented-games.md when you need to check which games are implemented and how to implement new ones.
 
 ## Supabase
 
 - Clients live in `app/_lib/supabase/`: `client.ts` (browser, `createBrowserClient`), `server.ts` (server only, `createServerClient` + `cookies()`; create one per request, never at module level; never import from a `"use client"` file), `env.ts` (`getSupabaseEnv()`, throws if a variable is missing).
-- Env vars (`.env.local`, template in `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Read them statically (`process.env.NEXT_PUBLIC_...`) so Next inlines them.
+- Env vars (`.env.local`, template in `.env.template`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Read them statically (`process.env.NEXT_PUBLIC_...`) so Next inlines them.
 - Never use or add the `service_role` key.
 - `GET /api/supabase/health` checks URL + key (200 / 503 `MISSING_ENV` / 502 `SUPABASE_UNREACHABLE`).
-- Pending for the auth spec: `proxy.ts` to refresh sessions. Mock session (`av_user` in `localStorage`) is still in use. Scores live in Supabase (`games`, `scores`; migrations in `supabase/migrations/`): reads in `app/_lib/scores.ts` (server only), writes from the browser client in `game-player.tsx` (only `asteroides`). No auth: author is a free-text name.
+- Schema (`supabase/migrations/`): `games (id, title, created_at)` — `id` matches `GAMES`; `scores (game_id, player_name 1–20 chars, score 0–1000000, created_at)`. RLS: anon/authenticated can select both and insert into `scores` only (no update/delete). Each new game needs a seed migration (`*_seed_<id>.sql`).
+- Reads in `app/_lib/scores.ts` (`server-only`: `getHallGames`, `getTopScores`, `getGameStats`; throw `ScoresReadError`, pages show a "could not load" state; dates formatted in UTC to avoid hydration mismatch). Writes from the browser client in `game-player.tsx`, for any game in `REAL_GAMES`.
+- No auth yet: author is a free-text name (defaults to mock session name). Mock session (`av_user` in `localStorage`, read after mount) still in use. Pending for the auth spec: `proxy.ts` to refresh sessions.
 
 ## Skills
 
-`/add-game <carpeta de references/started-games | descripción>` (`.claude/skills/add-game/`) genera la spec para añadir un juego real con leaderboard. Se implementa luego con `/spec-impl`.
-
-Usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
+- `/spec` and `/spec-impl` (`.claude/skills/`, from `npx skills@latest add Klerith/fernando-skills`): write and implement specs.
+- `/add-game <carpeta de references/started-games | descripción>` (`.claude/skills/add-game/`, with `contrato.md` and `template.md`) genera la spec para añadir un juego real con leaderboard. Solo escribe en `specs/`. Se implementa luego con `/spec-impl`. Reference ports in `references/started-games/`, extra assets in `references/source-assets/`.
+- `frontend-design`: usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
 
 ```bash
 npx skills add https://github.com/anthropics/skills --skill frontend-design
