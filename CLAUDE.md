@@ -58,6 +58,10 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - Reads in `app/_lib/scores.ts` (`server-only`: `getHallGames`, `getTopScores`, `getGameStats`; throw `ScoresReadError`, pages show a "could not load" state; dates formatted in UTC to avoid hydration mismatch). Writes from the browser client in `game-player.tsx`, for any game in `REAL_GAMES`.
 - No auth yet: author is a free-text name (defaults to mock session name). Mock session (`av_user` in `localStorage`, read after mount) still in use. Pending for the auth spec: `proxy.ts` to refresh sessions.
 
+## Agents
+
+- `@game-planner` (`.claude/agents/game-planner.md`): analiza el catálogo de juegos, evalúa balance de categorías/mecánicas/colores, y recomienda qué juego implementar a continuación (top 3). Mantiene memoria persistente en `references/game-planner-history.md` (historial detallado) y `references/game-suggestions-todo.md` (To-Do con checkboxes). No escribe código ni specs: produce la recomendación y el comando `/add-game` listo para usar.
+
 ## Skills
 
 - `/spec` and `/spec-impl` (`.claude/skills/`, from `npx skills@latest add Klerith/fernando-skills`): write and implement specs.
