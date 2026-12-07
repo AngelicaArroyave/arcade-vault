@@ -62,6 +62,7 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 
 - `@game-planner` (`.claude/agents/game-planner.md`): analiza el catálogo de juegos, evalúa balance de categorías/mecánicas/colores, y recomienda qué juego implementar a continuación (top 3). Mantiene memoria persistente en `references/game-planner-history.md` (historial detallado) y `references/game-suggestions-todo.md` (To-Do con checkboxes). No escribe código ni specs: produce la recomendación y el comando `/add-game` listo para usar.
 - `@game-jam` (`.claude/agents/game-jam.md`): recibe un tema y lanza 3 sub-agentes en paralelo. Cada uno propone un juego distinto y escribe una spec completa en `specs/game-jam/[game-id]/spec.md`. El orquestador presenta un resumen comparativo. No escribe código: solo genera specs en Borrador. Registro de sesiones en `specs/game-jam/README.md`.
+- `@skin-designer` (`.claude/agents/skin-designer.md`): recibe un `<game-id>` y le implementa 3 skins (classic, neon, retro) con cambio en caliente (`setSkin`). Trabaja un juego a la vez. Crea la infraestructura compartida (`app/_games/skins.ts`, extensiones en `types.ts`, `registry.ts`, componentes React) si no existe. Registro de cobertura en `references/game-with-themes.md`.
 
 ## Skills
 
