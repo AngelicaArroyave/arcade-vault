@@ -2,10 +2,15 @@ import { createArkanoidGame } from "./arkanoid/engine";
 import { createAsteroidsGame } from "./asteroids/engine";
 import { createSnakeGame } from "./snake/engine";
 import { createTetrisGame } from "./tetris/engine";
+import type { SkinId } from "./skins";
 import type { GameCallbacks, GameEngine } from "./types";
 
 export type RealGame = {
-  create: (c: HTMLCanvasElement, cb: GameCallbacks) => GameEngine;
+  create: (
+    c: HTMLCanvasElement,
+    cb: GameCallbacks,
+    skinId?: SkinId,
+  ) => GameEngine;
   width: number;
   height: number;
   lives: number; // vidas iniciales del HUD de React (evita parpadeo antes del primer callback)

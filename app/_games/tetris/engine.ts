@@ -51,7 +51,12 @@ export function createTetrisGame(
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
@@ -349,6 +354,7 @@ export function createTetrisGame(
   rafId = requestAnimationFrame(loop);
 
   return {
+    setSkin() {},
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

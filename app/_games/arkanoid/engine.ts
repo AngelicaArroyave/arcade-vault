@@ -43,7 +43,12 @@ export function createArkanoidGame(
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
@@ -398,6 +403,7 @@ export function createArkanoidGame(
   img.src = SPRITESHEET_SRC;
 
   return {
+    setSkin() {},
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

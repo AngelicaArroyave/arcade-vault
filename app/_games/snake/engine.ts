@@ -54,7 +54,12 @@ export function createSnakeGame(
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
@@ -295,6 +300,7 @@ export function createSnakeGame(
   img.src = FRUITS_IMAGE_SRC;
 
   return {
+    setSkin() {},
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

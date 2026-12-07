@@ -1,14 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Game } from "../_data/games";
 import { useSession } from "../_providers/session-provider";
 import { createClient } from "../_lib/supabase/client";
 import { REAL_GAMES } from "../_games/registry";
+import { DEFAULT_SKIN, SKIN_IDS, type SkinId } from "../_games/skins";
 import { GameCanvas } from "./game-canvas";
 
 const LEVEL_STEP = 2500;
+
+const SKIN_LABELS: Record<SkinId, string> = {
+  classic: "CLÁSICO",
+  neon: "NEON",
+  retro: "RETRO",
+};
+
+const SKIN_EVENT = "av-skin-change";
+
+function subscribeSkin(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(SKIN_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(SKIN_EVENT, cb);
+  };
+}
+
+function readSkin(gameId: string): SkinId {
+  try {
+    const v = localStorage.getItem(`av_skin_${gameId}`);
+    return SKIN_IDS.includes(v as SkinId) ? (v as SkinId) : DEFAULT_SKIN;
+  } catch {
+    return DEFAULT_SKIN;
+  }
+}
 
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
@@ -24,6 +51,21 @@ export function GamePlayer({ game }: { game: Game }) {
   const [restartToken, setRestartToken] = useState(0);
 
   const real = REAL_GAMES[game.id];
+
+  const skinId = useSyncExternalStore(
+    subscribeSkin,
+    () => readSkin(game.id),
+    () => DEFAULT_SKIN,
+  );
+
+  const changeSkin = (id: SkinId) => {
+    try {
+      localStorage.setItem(`av_skin_${game.id}`, id);
+    } catch {
+      // almacenamiento no disponible: se ignora
+    }
+    window.dispatchEvent(new Event(SKIN_EVENT));
+  };
 
   const name = nameDraft ?? user?.name ?? "INVITADO";
   const level = real ? engineLevel : 1 + Math.floor(score / LEVEL_STEP);
@@ -95,6 +137,32 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
         </div>
         <div className="hud-actions">
+          {real && (
+            <select
+              aria-label="Skin"
+              className="mono"
+              value={skinId}
+              onChange={(e) => {
+                changeSkin(e.target.value as SkinId);
+                e.target.blur();
+              }}
+              style={{
+                background: "var(--bg, #0a0a0f)",
+                color: "var(--ink)",
+                border: "1px solid var(--ink-dim)",
+                padding: "8px 10px",
+                fontSize: 11,
+                letterSpacing: "0.12em",
+                cursor: "pointer",
+              }}
+            >
+              {SKIN_IDS.map((id) => (
+                <option key={id} value={id}>
+                  SKIN: {SKIN_LABELS[id]}
+                </option>
+              ))}
+            </select>
+          )}
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -116,6 +184,7 @@ export function GamePlayer({ game }: { game: Game }) {
               height={real.height}
               paused={paused || over}
               restartToken={restartToken}
+              skinId={skinId}
               onScore={setScore}
               onLives={setLives}
               onLevel={setEngineLevel}
