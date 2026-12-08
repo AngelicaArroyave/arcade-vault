@@ -15,6 +15,8 @@ import {
 } from "./entities";
 import { dist, rand } from "./utils";
 import type { GameCallbacks, GameEngine } from "../types";
+import { DEFAULT_SKIN, type SkinId } from "../skins";
+import { SKINS } from "./skins";
 
 type State = "playing" | "dead" | "gameover";
 
@@ -24,11 +26,19 @@ const GAME_OVER_DELAY = 2;
 export function createAsteroidsGame(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skinId: SkinId = DEFAULT_SKIN,
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
+
+  let colors = SKINS[skinId];
 
   // ── Input ───────────────────────────────────────────────────────────────────
   const keys: Keys = {};
@@ -252,7 +262,7 @@ export function createAsteroidsGame(
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-Math.PI / 2);
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = colors.ship;
     ctx.lineWidth = 1.2;
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -266,7 +276,7 @@ export function createAsteroidsGame(
   };
 
   const drawHUD = () => {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.text;
     ctx.font = "15px monospace";
 
     ctx.textAlign = "left";
@@ -279,30 +289,30 @@ export function createAsteroidsGame(
 
     if (ship.tripleShot > 0) {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = colors.accent;
       ctx.fillText(`3x  ${ship.tripleShot.toFixed(1)}s`, 14, 46);
     }
   };
 
   const drawOverlay = (title: string, sub: string) => {
     ctx.textAlign = "center";
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.overlay;
     ctx.font = "bold 46px monospace";
     ctx.fillText(title, W / 2, H / 2 - 18);
     ctx.font = "18px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.fillStyle = colors.textDim;
     ctx.fillText(sub, W / 2, H / 2 + 22);
   };
 
   const draw = () => {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, W, H);
 
-    particles.forEach((p) => p.draw(ctx));
-    asteroids.forEach((a) => a.draw(ctx));
-    powerUps.forEach((p) => p.draw(ctx));
-    bullets.forEach((b) => b.draw(ctx));
-    ship.draw(ctx);
+    particles.forEach((p) => p.draw(ctx, colors));
+    asteroids.forEach((a) => a.draw(ctx, colors));
+    powerUps.forEach((p) => p.draw(ctx, colors));
+    bullets.forEach((b) => b.draw(ctx, colors));
+    ship.draw(ctx, colors);
 
     drawHUD();
 
@@ -347,6 +357,9 @@ export function createAsteroidsGame(
   rafId = requestAnimationFrame(loop);
 
   return {
+    setSkin(id) {
+      colors = SKINS[id];
+    },
     setPaused(paused) {
       userPaused = paused;
       if (frozen()) clearKeys();

@@ -1,4 +1,6 @@
+import type { SkinId } from "../skins";
 import type { GameCallbacks, GameEngine } from "../types";
+import { SKINS } from "./skins";
 import {
   BASE_STEP_MS,
   CANVAS_H,
@@ -51,11 +53,19 @@ const stepMsFor = (level: number) =>
 export function createSnakeGame(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skinId: SkinId = "classic",
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
+
+  let colors = SKINS[skinId];
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   let snake: Cell[] = [];
@@ -219,8 +229,8 @@ export function createSnakeGame(
     ctx.font = "bold 18px monospace";
     ctx.textBaseline = "top";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "#000";
-    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = colors.hudStroke;
+    ctx.fillStyle = colors.text;
     ctx.textAlign = "left";
     ctx.strokeText(`Score: ${score}`, 10, 10);
     ctx.fillText(`Score: ${score}`, 10, 10);
@@ -230,7 +240,7 @@ export function createSnakeGame(
   };
 
   const drawReadyOverlay = () => {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.text;
     ctx.font = "bold 20px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -238,9 +248,9 @@ export function createSnakeGame(
   };
 
   const drawEndOverlay = (message: string) => {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillStyle = colors.overlay;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.text;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 64px monospace";
@@ -250,9 +260,9 @@ export function createSnakeGame(
   };
 
   const draw = (img: HTMLImageElement) => {
-    drawBoard(ctx);
-    if (fruit) drawFruit(ctx, img, fruit);
-    drawSnake(ctx, snake, dir);
+    drawBoard(ctx, colors);
+    if (fruit) drawFruit(ctx, img, fruit, colors);
+    drawSnake(ctx, snake, dir, colors);
 
     if (state === "ready" || state === "playing") drawHud();
     if (state === "ready") drawReadyOverlay();
@@ -295,6 +305,9 @@ export function createSnakeGame(
   img.src = FRUITS_IMAGE_SRC;
 
   return {
+    setSkin(id) {
+      colors = SKINS[id];
+    },
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

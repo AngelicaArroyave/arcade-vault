@@ -1,5 +1,5 @@
+import type { SnakeColors } from "./skins";
 import {
-  BOARD_COLORS,
   CANVAS_H,
   CANVAS_W,
   CELL,
@@ -9,8 +9,6 @@ import {
   FRUIT_SPRITES,
   PUPIL_RADIUS,
   ROWS,
-  SNAKE_BODY_COLOR,
-  SNAKE_HEAD_COLOR,
   SNAKE_MARGIN,
   SNAKE_RADIUS,
   START_HEAD,
@@ -75,12 +73,15 @@ export function spawnFruit(
   return { ...cell, kind };
 }
 
-export function drawBoard(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = "#000";
+export function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  colors: SnakeColors,
+): void {
+  ctx.fillStyle = colors.background;
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
-      ctx.fillStyle = BOARD_COLORS[(col + row) % 2];
+      ctx.fillStyle = (col + row) % 2 === 0 ? colors.boardA : colors.boardB;
       ctx.fillRect(col * CELL, row * CELL, CELL, CELL);
     }
   }
@@ -90,6 +91,7 @@ export function drawFruit(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
   fruit: Fruit,
+  colors: SnakeColors,
 ): void {
   const sprite = FRUIT_SPRITES[fruit.kind];
   const scale = fruitScale(sprite);
@@ -97,7 +99,10 @@ export function drawFruit(
   const dh = sprite.h * scale;
   const dx = fruit.col * CELL + (CELL - dw) / 2;
   const dy = fruit.row * CELL + (CELL - dh) / 2;
+  ctx.save();
+  ctx.filter = colors.fruitFilter;
   ctx.drawImage(image, sprite.x, sprite.y, sprite.w, sprite.h, dx, dy, dw, dh);
+  ctx.restore();
 }
 
 function drawSegment(
@@ -118,7 +123,12 @@ function drawSegment(
   ctx.fill();
 }
 
-function drawEyes(ctx: CanvasRenderingContext2D, head: Cell, dir: Dir): void {
+function drawEyes(
+  ctx: CanvasRenderingContext2D,
+  head: Cell,
+  dir: Dir,
+  colors: SnakeColors,
+): void {
   const cx = head.col * CELL + CELL / 2;
   const cy = head.row * CELL + CELL / 2;
   // Adelante = dir; lateral = perpendicular a dir.
@@ -129,11 +139,11 @@ function drawEyes(ctx: CanvasRenderingContext2D, head: Cell, dir: Dir): void {
   for (const side of [-1, 1]) {
     const ex = cx + fx * 6 + px * 8 * side;
     const ey = cy + fy * 6 + py * 8 * side;
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.eyeWhite;
     ctx.beginPath();
     ctx.arc(ex, ey, EYE_RADIUS, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = colors.pupil;
     ctx.beginPath();
     ctx.arc(ex + fx * 2, ey + fy * 2, PUPIL_RADIUS, 0, Math.PI * 2);
     ctx.fill();
@@ -144,10 +154,11 @@ export function drawSnake(
   ctx: CanvasRenderingContext2D,
   snake: readonly Cell[],
   dir: Dir,
+  colors: SnakeColors,
 ): void {
   for (let i = snake.length - 1; i >= 1; i--) {
-    drawSegment(ctx, snake[i], SNAKE_BODY_COLOR);
+    drawSegment(ctx, snake[i], colors.snakeBody);
   }
-  drawSegment(ctx, snake[0], SNAKE_HEAD_COLOR);
-  drawEyes(ctx, snake[0], dir);
+  drawSegment(ctx, snake[0], colors.snakeHead);
+  drawEyes(ctx, snake[0], dir, colors);
 }

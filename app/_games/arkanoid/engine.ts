@@ -1,3 +1,4 @@
+import type { SkinId } from "../skins";
 import type { GameCallbacks, GameEngine } from "../types";
 import {
   BALL_SIZE,
@@ -33,6 +34,7 @@ import {
   type Explosion,
 } from "./entities";
 import { LEVELS } from "./levels";
+import { SKINS } from "./skins";
 import { clamp, collideAABB } from "./utils";
 
 type State = "playing" | "gameover" | "win";
@@ -40,11 +42,19 @@ type State = "playing" | "gameover" | "win";
 export function createArkanoidGame(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skinId: SkinId = "classic",
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { setPaused: () => {}, restart: () => {}, destroy: () => {} };
+    return {
+      setPaused: () => {},
+      restart: () => {},
+      destroy: () => {},
+      setSkin: () => {},
+    };
   }
+
+  let colors = SKINS[skinId];
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   const paddle = createPaddle();
@@ -288,9 +298,9 @@ export function createArkanoidGame(
 
   // ── Dibujo ──────────────────────────────────────────────────────────────────
   const drawEndOverlay = (message: string) => {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillStyle = colors.overlay;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.text;
     ctx.font = "bold 64px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -298,10 +308,10 @@ export function createArkanoidGame(
   };
 
   const drawPauseOverlay = () => {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillStyle = colors.pauseOverlay;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colors.text;
     ctx.font = "bold 56px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -313,14 +323,14 @@ export function createArkanoidGame(
     for (let i = 0; i < TOTAL_LEVELS; i++) {
       const bx = PAUSE_BTN_ROW_X + i * (PAUSE_BTN_W + PAUSE_BTN_GAP);
       const isActive = i + 1 === currentLevel;
-      ctx.fillStyle = isActive ? "#f0c040" : "#444";
-      ctx.strokeStyle = "#fff";
+      ctx.fillStyle = isActive ? colors.accent : colors.button;
+      ctx.strokeStyle = colors.buttonBorder;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.roundRect(bx, PAUSE_BTN_Y, PAUSE_BTN_W, PAUSE_BTN_H, 6);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = isActive ? "#000" : "#fff";
+      ctx.fillStyle = isActive ? colors.buttonActiveText : colors.text;
       ctx.font = "bold 20px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -333,27 +343,31 @@ export function createArkanoidGame(
   };
 
   const draw = (img: HTMLImageElement) => {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
+    ctx.filter = colors.spriteFilter;
     for (const block of blocks) if (block.alive) drawBlock(ctx, img, block);
     for (const exp of explosions) drawExplosion(ctx, img, exp);
     drawPaddle(ctx, img, paddle);
     drawBall(ctx, img, ball.x, ball.y, ball.w);
+    ctx.filter = "none";
 
     if (state === "playing") {
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = colors.text;
       ctx.font = "bold 18px monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText(`Score: ${score}`, 10, 10);
       ctx.textAlign = "center";
       ctx.fillText(`Nivel: ${currentLevel}`, CANVAS_W / 2, 10);
+      ctx.filter = colors.spriteFilter;
       const spacing = 4;
       for (let i = 0; i < lives; i++) {
         const bx = CANVAS_W - 10 - (lives - i) * (BALL_SIZE + spacing);
         drawBall(ctx, img, bx, 10, BALL_SIZE);
       }
+      ctx.filter = "none";
     }
 
     if (state === "gameover") drawEndOverlay("GAME OVER");
@@ -398,6 +412,9 @@ export function createArkanoidGame(
   img.src = SPRITESHEET_SRC;
 
   return {
+    setSkin(id) {
+      colors = SKINS[id];
+    },
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;
