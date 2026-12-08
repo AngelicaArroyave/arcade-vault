@@ -7,5 +7,5 @@ Actualizado por el agente `@skin-designer`.
 | ---------- | ------- | ---- | ----- | ------- | ----- | ----- |
 | asteroides | ✅      | ✅   | ✅    | ✅      | 2026-12-07 | Canvas programático, sin limitaciones. Infra compartida creada (`skins.ts`, `setSkin` no-op en tetris/arkanoid/snake). |
 | tetris     | —       | —    | —     | —       | —     | —     |
-| arkanoid   | —       | —    | —     | —       | —     | —     |
-| snake      | —       | —    | —     | —       | —     | —     |
+| arkanoid   | ✅      | ✅   | ✅    | ✅      | 2026-12-07 | Spritesheet: no se recolorean sprites. Skin aplica a fondo, HUD, overlays y botones de pausa; sprites (bloques, paleta, pelota) usan `ctx.filter` (neon: saturate/brightness; retro: sepia/hue-rotate). Classic = `none`. |
+| snake      | ✅      | ✅   | ✅    | ✅      | 2026-12-07 | Frutas son sprites (no recoloreables): skins cambian tablero, serpiente, ojos, HUD y overlays; las frutas usan `ctx.filter` (neon: saturate/brightness, retro: sepia). |

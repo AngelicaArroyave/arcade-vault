@@ -23,9 +23,6 @@ export const INITIAL_LIVES = 1;
 export const FRUIT_BOX = 36;
 export const FRUITS_IMAGE_SRC = "/games/snake/fruits.png";
 
-export const BOARD_COLORS = ["#a7d948", "#8ecc39"] as const;
-export const SNAKE_BODY_COLOR = "#4a7cff";
-export const SNAKE_HEAD_COLOR = "#2f5fe0";
 export const SNAKE_RADIUS = 8;
 export const SNAKE_MARGIN = 2;
 export const EYE_RADIUS = 5;
