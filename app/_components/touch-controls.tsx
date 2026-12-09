@@ -76,22 +76,45 @@ export function TouchControls({
     const onVisibility = () => {
       if (document.hidden) releaseAll();
     };
+    // Red de seguridad: si el botón no recibe pointerup/cancel (iOS, gestos del
+    // sistema), el fin del toque en cualquier parte de la página lo libera.
+    const onPointerEnd = (e: PointerEvent) => {
+      for (const [button, state] of Array.from(pressed.current)) {
+        if (state.pointerId === e.pointerId) release(button);
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 0) releaseAll();
+    };
     window.addEventListener("blur", releaseAll);
     document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("pointerup", onPointerEnd, true);
+    document.addEventListener("pointercancel", onPointerEnd, true);
+    document.addEventListener("touchend", onTouchEnd, true);
+    document.addEventListener("touchcancel", onTouchEnd, true);
     return () => {
       window.removeEventListener("blur", releaseAll);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("pointerup", onPointerEnd, true);
+      document.removeEventListener("pointercancel", onPointerEnd, true);
+      document.removeEventListener("touchend", onTouchEnd, true);
+      document.removeEventListener("touchcancel", onTouchEnd, true);
       releaseAll();
     };
-  }, [releaseAll]);
+  }, [release, releaseAll]);
 
   const press = (
     button: TouchButton,
     e: ReactPointerEvent<HTMLButtonElement>,
   ) => {
     e.preventDefault(); // evita foco y selección
-    if (disabled || pressed.current.has(button)) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (disabled) return;
+    release(button); // un pointerup perdido no debe dejar el botón bloqueado
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // el puntero ya no está activo: la red de seguridad global lo libera
+    }
     const state: Pressed = {
       pointerId: e.pointerId,
       delay: null,

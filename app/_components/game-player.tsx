@@ -8,6 +8,7 @@ import { createClient } from "../_lib/supabase/client";
 import { REAL_GAMES } from "../_games/registry";
 import { DEFAULT_SKIN, SKIN_IDS, type SkinId } from "../_games/skins";
 import { GameCanvas } from "./game-canvas";
+import { TouchControls } from "./touch-controls";
 
 const LEVEL_STEP = 2500;
 
@@ -223,6 +224,9 @@ export function GamePlayer({ game }: { game: Game }) {
             </div>
           )}
         </div>
+        {real && (
+          <TouchControls buttons={real.touch} disabled={paused || over} />
+        )}
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
           <span>{game.title} · CRT-83 · 60 HZ</span>
@@ -230,7 +234,7 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
         {real && (
           <div
-            className="mono"
+            className="mono keys-help"
             style={{
               marginTop: 12,
               fontSize: 11,

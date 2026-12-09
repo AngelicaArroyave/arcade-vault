@@ -1238,24 +1238,24 @@ a {
 }
 @media (pointer: coarse) {
   .touch-controls {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 0 4px;
   }
   .touch-controls[data-off] {
     opacity: 0.35;
   }
+  .keys-help {
+    display: none;
+  }
   .tc-dpad,
   .tc-actions {
-    position: absolute;
-    bottom: 12px;
     display: grid;
     gap: 0;
   }
   .tc-dpad {
-    left: 12px;
     grid-template-columns: repeat(3, 48px);
     grid-template-rows: repeat(3, 48px);
     grid-template-areas:
@@ -1264,7 +1264,6 @@ a {
       ". down .";
   }
   .tc-actions {
-    right: 12px;
     gap: 8px;
     grid-template-columns: repeat(2, 48px);
     grid-template-rows: repeat(2, 48px);

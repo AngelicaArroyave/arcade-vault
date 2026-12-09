@@ -24,7 +24,7 @@ Hallazgos del código que condicionan el diseño:
 
 **Dentro:**
 
-- Componente nuevo `TouchControls` (`app/_components/touch-controls.tsx`), renderizado dentro de `.crt-screen` para los juegos de `REAL_GAMES`, superpuesto al canvas:
+- Componente nuevo `TouchControls` (`app/_components/touch-controls.tsx`), renderizado dentro de `.crt`, **debajo de `.crt-screen`** (no superpuesto, para no tapar el juego; cambio pedido por el usuario tras probar en iPhone), para los juegos de `REAL_GAMES`:
   - **Cruceta a la izquierda:** 4 botones (`↑`, `←`, `→`, `↓`) en disposición de cruz.
   - **Dos botones de acción a la derecha:** `A` (Espacio) y `B` (tecla `X`).
 - Mismo esquema visual en los 4 juegos. Cada juego declara en el registro qué botones usa; los no usados se dibujan atenuados y no responden.
@@ -140,7 +140,7 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/01-app/` la guía de Clie
 
 1. **Registro.** Añadir `TouchButton` y el campo `touch` a `RealGame` con los valores de la tabla. Verificar: `npm run build` y `npm run lint` pasan; el reproductor no cambia.
 2. **Componente.** Crear `touch-controls.tsx` y sus estilos en `globals.css` (`.touch-controls`, `.tc-dpad`, `.tc-actions`, `.tc-btn`; semitransparente, botones de 48 px, cruceta de ~144 px, esquina inferior izquierda y derecha con 12 px de margen; `display: none` salvo `@media (pointer: coarse)`). Aplicar `frontend-design` para el aspecto neón/CRT coherente con `btn`. Verificar: build y lint pasan.
-3. **Integración.** En `game-player.tsx`, renderizar `<TouchControls buttons={real.touch} disabled={paused || over} />` dentro de `.crt-screen` solo si `real`, con `z-index` por encima del canvas y por debajo del overlay EN PAUSA; ocultar `real.controls` en táctil. Verificar: en escritorio no se ve nada nuevo; en modo táctil (DevTools "pointer: coarse" o móvil real) aparecen cruceta y A/B y los juegos responden.
+3. **Integración.** En `game-player.tsx`, renderizar `<TouchControls buttons={real.touch} disabled={paused || over} />` dentro de `.crt`, justo debajo de `.crt-screen` y encima de `.crt-bottom`, solo si `real`; ocultar `real.controls` en táctil. Verificar: en escritorio no se ve nada nuevo; en modo táctil (DevTools "pointer: coarse" o móvil real) aparecen cruceta y A/B y los juegos responden.
 4. **Arkanoid.** Cambiar `mousemove` a `pointermove` y añadir `pointerdown` en `engine.ts`, con `removeEventListener` en `destroy()`. Verificar: el ratón en escritorio sigue moviendo la paleta; en táctil el arrastre la mueve y la página no se desplaza.
 5. **HUD y CRT compactos.** Estilos y clases en `game-player.tsx` y `globals.css` para `max-width: 720px`: fila de stats, JUGADOR oculto, botones pequeños, padding reducido, `.crt-bottom` en una línea, `touch-action: none` en el canvas de los juegos reales. Verificar: a 375×667 el canvas 4:3 completo cabe sin scroll vertical tras el HUD.
 6. **Revisión final** en móvil real (misma red, `http://<IP-LAN>:3000`) o DevTools con emulación táctil: los 4 juegos, pausa, fin, JUGAR DE NUEVO.
@@ -160,7 +160,7 @@ Base:
 
 Controles:
 
-- [ ] En táctil, los 4 juegos muestran cruceta (4 botones en cruz) a la izquierda y dos botones A/B a la derecha, sobre el canvas, con el mismo aspecto y posición.
+- [ ] En táctil, los 4 juegos muestran cruceta (4 botones en cruz) a la izquierda y dos botones A/B a la derecha, debajo de la pantalla del juego (sin tapar el canvas), con el mismo aspecto y posición.
 - [ ] Los botones no usados por el juego (según la tabla de `touch`) aparecen atenuados y no reaccionan; los usados reaccionan al primer toque.
 - [ ] Cada botón tiene `aria-label` con la etiqueta de la tabla.
 - [ ] **Asteroides:** `←`/`→` rotan la nave, `↑` propulsa mientras se mantiene, `A` dispara; se puede rotar y disparar a la vez con dos dedos.
@@ -178,12 +178,13 @@ HUD y layout móvil (375×667 y 412×915):
 - [ ] El HUD se muestra en una fila de stats (PUNTUACIÓN, VIDAS, NIVEL) más una fila con PAUSA, FIN, SALIR y el selector de skin; JUGADOR no se muestra a ≤ 720 px (el nombre sigue editable en el modal de fin).
 - [ ] El canvas 4:3 completo es visible sin scroll vertical dentro del reproductor a 375×667, y sin scroll horizontal.
 - [ ] El pie `.crt-bottom` no se parte en varias líneas.
-- [ ] El overlay EN PAUSA queda por encima de los controles táctiles; el modal FIN DEL JUEGO por encima de todo, y sus botones y el campo de nombre funcionan con toque.
+- [ ] Los controles táctiles quedan atenuados y sin respuesta con el juego en pausa; el modal FIN DEL JUEGO por encima de todo, y sus botones y el campo de nombre funcionan con toque.
 - [ ] A ≥ 721 px sin táctil, el HUD conserva su diseño actual (JUGADOR visible).
 
 ## Decisiones tomadas y descartadas
 
-- **Sí:** mismo esquema para los 4 juegos: cruceta + A/B, superpuestos al canvas, según la captura del usuario. **No:** esquema distinto por juego (híbrido gestos/botones); el usuario pidió uniformidad.
+- **Sí:** controles **debajo** de la pantalla, no superpuestos (decisión del usuario tras probar en iPhone: tapaban zonas del juego, p. ej. los ladrillos y la paleta de Arkanoid). Se acepta que la página sea más alta y haya que hacer scroll hasta los controles.
+- **Sí:** mismo esquema para los 4 juegos: cruceta + A/B, según la captura del usuario. **No:** esquema distinto por juego (híbrido gestos/botones); el usuario pidió uniformidad.
 - **Sí:** los 4 juegos reales dentro de alcance. **No:** limitar a un piloto.
 - **Sí:** teclas sintéticas en `document`. Los motores no cambian y respetan que no tienen teclas propias de pausa/reinicio. **No:** método nuevo en `GameEngine` (obliga a tocar los 4 motores y el contrato); **No:** pointer events dentro de cada motor.
 - **Sí:** el evento lleva `key` **y** `code`, porque arkanoid lee `e.key` y el resto `e.code`.
@@ -201,7 +202,7 @@ HUD y layout móvil (375×667 y 412×915):
 
 | Riesgo                                                                                                  | Mitigación                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Los controles tapan parte del canvas en pantallas pequeñas (canvas ~257 px de alto a 375 px)            | Botones semitransparentes y esquinas inferiores; tamaño de botón 48 px (mínimo táctil razonable); se juzga en el paso 6      |
+| Los controles bajo la pantalla alargan la página; pantalla + HUD + controles pueden no caber en 667 px  | Controles fuera del canvas (no lo tapan); HUD compacto del paso 5; botón de 48 px; se juzga en el paso 6                     |
 | Tecla pegada si se pierde el `pointerup` (cambio de pestaña, notificación, gesto del sistema)           | `setPointerCapture`, `pointercancel`/`lostpointercapture`, liberación en `blur`, `visibilitychange`, pausa, fin y desmontaje |
 | Arkanoid lee `e.key` y el resto `e.code`; un evento incompleto falla en silencio en uno de ellos        | El evento sintético siempre lleva ambos; criterio por juego                                                                  |
 | `mousemove` → `pointermove` cambia el comportamiento del ratón en Arkanoid                              | Mismo manejador y misma conversión de escala; criterio de regresión en escritorio                                            |
