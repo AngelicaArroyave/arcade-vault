@@ -117,8 +117,8 @@ export function GamePlayer({ game }: { game: Game }) {
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <div className="hud-stat">
+        <div className="hud-stats">
+          <div className="hud-stat hud-player">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
               {name}
@@ -141,20 +141,13 @@ export function GamePlayer({ game }: { game: Game }) {
           {real && (
             <select
               aria-label="Skin"
-              className="mono"
+              className="mono hud-skin"
+              // Chrome iOS inyecta `__gcruniqueid` en los campos de formulario antes de hidratar
+              suppressHydrationWarning
               value={skinId}
               onChange={(e) => {
                 changeSkin(e.target.value as SkinId);
                 e.target.blur();
-              }}
-              style={{
-                background: "var(--bg, #0a0a0f)",
-                color: "var(--ink)",
-                border: "1px solid var(--ink-dim)",
-                padding: "8px 10px",
-                fontSize: 11,
-                letterSpacing: "0.12em",
-                cursor: "pointer",
               }}
             >
               {SKIN_IDS.map((id) => (

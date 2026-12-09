@@ -178,7 +178,8 @@ export function createArkanoidGame(
     }
   };
 
-  const onMouseMove = (e: MouseEvent) => {
+  // PointerEvent extiende MouseEvent: sirve para ratón y dedo.
+  const onPointerMove = (e: MouseEvent) => {
     const { x } = pointerToCanvas(e);
     paddle.x = clamp(x - paddle.w / 2, 0, CANVAS_W - paddle.w);
   };
@@ -396,7 +397,8 @@ export function createArkanoidGame(
   document.addEventListener("keyup", onKeyUp);
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("blur", onBlur);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerdown", onPointerMove);
   canvas.addEventListener("click", onClick);
 
   initGame();
@@ -433,7 +435,8 @@ export function createArkanoidGame(
       document.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerdown", onPointerMove);
       canvas.removeEventListener("click", onClick);
       img.onload = null;
       for (const node of playing) node.pause();

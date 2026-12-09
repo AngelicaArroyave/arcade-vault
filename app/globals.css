@@ -1136,9 +1136,91 @@ a {
   color: var(--yellow);
   text-shadow: 0 0 6px rgba(245, 255, 0, 0.5);
 }
+.hud-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
 .hud-actions {
   display: flex;
   gap: 10px;
+}
+.hud-skin {
+  background: var(--bg, #0a0a0f);
+  color: var(--ink);
+  border: 1px solid var(--ink-dim);
+  padding: 8px 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+/* el canvas de los juegos reales no debe desplazar ni hacer zoom al tocarlo */
+.crt-screen canvas {
+  touch-action: none;
+}
+
+/* HUD y CRT compactos en pantallas estrechas */
+@media (max-width: 720px) {
+  .av-player {
+    margin: 12px auto;
+    padding: 0 8px 24px;
+  }
+  .player-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .hud-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+  .hud-stat {
+    min-width: 0;
+  }
+  .hud-stat .v {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hud-actions .btn {
+    min-width: 0;
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .hud-skin {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .crt {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .crt-bottom {
+    gap: 6px;
+    margin-top: 10px;
+    padding: 0 2px;
+    font-size: 6px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .crt-bottom span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .crt {
@@ -1846,9 +1928,6 @@ a {
   .av-detail {
     padding: 0 16px;
     margin: 24px auto;
-  }
-  .av-player {
-    padding: 0 16px 32px;
   }
 }
 

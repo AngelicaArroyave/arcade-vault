@@ -175,7 +175,7 @@ Controles:
 
 HUD y layout móvil (375×667 y 412×915):
 
-- [ ] El HUD se muestra en una fila de stats (PUNTUACIÓN, VIDAS, NIVEL) más una fila con PAUSA, FIN, SALIR y el selector de skin; JUGADOR no se muestra a ≤ 720 px (el nombre sigue editable en el modal de fin).
+- [ ] A ≤ 720 px el HUD se muestra en dos columnas: stats (JUGADOR, PUNTUACIÓN, VIDAS, NIVEL en 2×2) y acciones (selector de skin, PAUSA, FIN, SALIR en 2×2), sin salirse del recuadro. Cambio pedido por el usuario tras probar en iPhone; sustituye a "una fila de stats sin JUGADOR".
 - [ ] El canvas 4:3 completo es visible sin scroll vertical dentro del reproductor a 375×667, y sin scroll horizontal.
 - [ ] El pie `.crt-bottom` no se parte en varias líneas.
 - [ ] Los controles táctiles quedan atenuados y sin respuesta con el juego en pausa; el modal FIN DEL JUEGO por encima de todo, y sus botones y el campo de nombre funcionan con toque.
