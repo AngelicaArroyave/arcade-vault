@@ -5,6 +5,8 @@ import { createTetrisGame } from "./tetris/engine";
 import type { SkinId } from "./skins";
 import type { GameCallbacks, GameEngine } from "./types";
 
+export type TouchButton = "up" | "down" | "left" | "right" | "a" | "b";
+
 export type RealGame = {
   create: (
     c: HTMLCanvasElement,
@@ -15,6 +17,7 @@ export type RealGame = {
   height: number;
   lives: number; // vidas iniciales del HUD de React (evita parpadeo antes del primer callback)
   controls: string; // línea de ayuda bajo la pantalla CRT
+  touch: Partial<Record<TouchButton, string>>; // botones táctiles activos → etiqueta accesible
 };
 
 export const REAL_GAMES: Record<string, RealGame> = {
@@ -24,6 +27,12 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 3,
     controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR",
+    touch: {
+      left: "ROTAR IZQUIERDA",
+      right: "ROTAR DERECHA",
+      up: "PROPULSAR",
+      a: "DISPARAR",
+    },
   },
   tetris: {
     create: createTetrisGame,
@@ -31,6 +40,14 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 1,
     controls: "← → MOVER · ↑ / X ROTAR · ↓ BAJAR · ESPACIO CAÍDA",
+    touch: {
+      left: "MOVER IZQUIERDA",
+      right: "MOVER DERECHA",
+      down: "BAJAR",
+      up: "ROTAR",
+      a: "CAÍDA",
+      b: "ROTAR",
+    },
   },
   arkanoid: {
     create: createArkanoidGame,
@@ -38,6 +55,7 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 3,
     controls: "RATÓN / ← → MOVER · P / ESC PAUSA",
+    touch: { left: "PALETA IZQUIERDA", right: "PALETA DERECHA" },
   },
   snake: {
     create: createSnakeGame,
@@ -45,5 +63,11 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 600,
     lives: 1,
     controls: "← ↑ → ↓ / WASD MOVER",
+    touch: {
+      up: "ARRIBA",
+      down: "ABAJO",
+      left: "IZQUIERDA",
+      right: "DERECHA",
+    },
   },
 };

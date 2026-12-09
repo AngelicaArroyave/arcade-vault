@@ -8,6 +8,7 @@ import { createClient } from "../_lib/supabase/client";
 import { REAL_GAMES } from "../_games/registry";
 import { DEFAULT_SKIN, SKIN_IDS, type SkinId } from "../_games/skins";
 import { GameCanvas } from "./game-canvas";
+import { TouchControls } from "./touch-controls";
 
 const LEVEL_STEP = 2500;
 
@@ -116,8 +117,8 @@ export function GamePlayer({ game }: { game: Game }) {
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <div className="hud-stat">
+        <div className="hud-stats">
+          <div className="hud-stat hud-player">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
               {name}
@@ -140,20 +141,13 @@ export function GamePlayer({ game }: { game: Game }) {
           {real && (
             <select
               aria-label="Skin"
-              className="mono"
+              className="mono hud-skin"
+              // Chrome iOS inyecta `__gcruniqueid` en los campos de formulario antes de hidratar
+              suppressHydrationWarning
               value={skinId}
               onChange={(e) => {
                 changeSkin(e.target.value as SkinId);
                 e.target.blur();
-              }}
-              style={{
-                background: "var(--bg, #0a0a0f)",
-                color: "var(--ink)",
-                border: "1px solid var(--ink-dim)",
-                padding: "8px 10px",
-                fontSize: 11,
-                letterSpacing: "0.12em",
-                cursor: "pointer",
               }}
             >
               {SKIN_IDS.map((id) => (
@@ -223,6 +217,9 @@ export function GamePlayer({ game }: { game: Game }) {
             </div>
           )}
         </div>
+        {real && (
+          <TouchControls buttons={real.touch} disabled={paused || over} />
+        )}
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
           <span>{game.title} · CRT-83 · 60 HZ</span>
@@ -230,7 +227,7 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
         {real && (
           <div
-            className="mono"
+            className="mono keys-help"
             style={{
               marginTop: 12,
               fontSize: 11,
