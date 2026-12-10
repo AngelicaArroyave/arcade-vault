@@ -64,6 +64,8 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - `@game-jam` (`.claude/agents/game-jam.md`): recibe un tema y lanza 3 sub-agentes en paralelo. Cada uno propone un juego distinto y escribe una spec completa en `specs/game-jam/[game-id]/spec.md`. El orquestador presenta un resumen comparativo. No escribe código: solo genera specs en Borrador. Registro de sesiones en `specs/game-jam/README.md`.
 - `@skin-designer` (`.claude/agents/skin-designer.md`): recibe un `<game-id>` y le implementa 3 skins (classic, neon, retro) con cambio en caliente (`setSkin`). Trabaja un juego a la vez. Crea la infraestructura compartida (`app/_games/skins.ts`, extensiones en `types.ts`, `registry.ts`, componentes React) si no existe. Registro de cobertura en `references/game-with-themes.md`.
 
+- `@mobile-porter` (`.claude/agents/mobile-porter.md`): recibe un `<game-id>` real y lo porta a móvil siguiendo la SPEC 10 (campo `touch` en el registro, ratón→puntero si aplica, verificación en viewport móvil con Playwright). Un juego a la vez; no toca `touch-controls.tsx`, `game-player.tsx` ni CSS compartido salvo bug real. Registro de cobertura en `references/mobile-ported-games.md`.
+
 ## Skills
 
 - `/spec` and `/spec-impl` (`.claude/skills/`, from `npx skills@latest add Klerith/fernando-skills`): write and implement specs.

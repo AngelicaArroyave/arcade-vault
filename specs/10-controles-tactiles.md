@@ -1,6 +1,6 @@
 # SPEC 10 — Controles táctiles para los juegos reales
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 07, SPEC 08, SPEC 09
 > **Date:** 2026-12-07
 > **Objective:** Hacer jugables en móvil los 4 juegos reales (`asteroides`, `tetris`, `arkanoid`, `snake`) con una cruceta y dos botones de acción superpuestos al canvas, el mismo esquema para todos, y un HUD compacto.
@@ -151,35 +151,35 @@ El último paso no es "probar todo": eso son los criterios.
 
 Base:
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
-- [ ] En escritorio (`pointer: fine`) no aparece ninguna capa táctil y el reproductor se ve y funciona igual que antes (teclado, ratón, línea de ayuda de teclado).
-- [ ] Los juegos simulados (`/juegos/<id>/jugar` fuera de `REAL_GAMES`) no muestran controles táctiles.
-- [ ] La consola no muestra errores ni warnings de hidratación en `/juegos/<id>/jugar` de los 4 juegos reales.
-- [ ] `grep -r "references/" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
-- [ ] Los motores `asteroids`, `tetris` y `snake` no tienen cambios en el diff.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
+- [x] En escritorio (`pointer: fine`) no aparece ninguna capa táctil y el reproductor se ve y funciona igual que antes (teclado, ratón, línea de ayuda de teclado).
+- [x] Los juegos simulados (`/juegos/<id>/jugar` fuera de `REAL_GAMES`) no muestran controles táctiles.
+- [x] La consola no muestra errores ni warnings de hidratación en `/juegos/<id>/jugar` de los 4 juegos reales.
+- [x] `grep -r "references/" app`, `grep -r "av_scores" app` y `grep -r "service_role" app` no devuelven resultados.
+- [x] Los motores `asteroids`, `tetris` y `snake` no tienen cambios en el diff.
 
 Controles:
 
-- [ ] En táctil, los 4 juegos muestran cruceta (4 botones en cruz) a la izquierda y dos botones A/B a la derecha, debajo de la pantalla del juego (sin tapar el canvas), con el mismo aspecto y posición.
-- [ ] Los botones no usados por el juego (según la tabla de `touch`) aparecen atenuados y no reaccionan; los usados reaccionan al primer toque.
-- [ ] Cada botón tiene `aria-label` con la etiqueta de la tabla.
-- [ ] **Asteroides:** `←`/`→` rotan la nave, `↑` propulsa mientras se mantiene, `A` dispara; se puede rotar y disparar a la vez con dos dedos.
-- [ ] **Tetris:** `←`/`→` mueven la pieza una celda por toque y repiten al mantener (220 ms de espera, luego cada ~90 ms); `↓` baja y repite; `↑` y `B` rotan una vez por toque sin repetir al mantener; `A` hace caída instantánea una vez por toque.
-- [ ] **Snake:** las 4 direcciones giran la serpiente; el giro de 180° se ignora igual que con teclado; el primer toque válido la pone en marcha.
-- [ ] **Arkanoid:** `←`/`→` mueven la paleta mientras se mantienen; arrastrar el dedo sobre el canvas mueve la paleta con la conversión de escala (el dedo sigue a la paleta a 375 px) y no se sale de `0`–`719`; el ratón en escritorio sigue funcionando.
-- [ ] Arrastrar o tocar el canvas y los botones no desplaza la página ni hace zoom; mantener pulsado un botón no abre el menú contextual ni selecciona texto.
-- [ ] Soltar un botón, cancelar el toque o sacar el dedo del botón libera la tecla: la nave deja de rotar/propulsar y la paleta deja de moverse (sin teclas pegadas).
-- [ ] Al pulsar PAUSA, al terminar la partida (modal FIN DEL JUEGO) y al cambiar de pestaña, se liberan las teclas pulsadas y los botones no mueven nada hasta reanudar.
-- [ ] Salir con SALIR y volver, o JUGAR DE NUEVO, no duplica eventos: un toque en `→` en Tetris mueve exactamente una celda.
-- [ ] El teclado físico sigue funcionando en paralelo en un dispositivo híbrido (táctil + teclado).
+- [x] En táctil, los 4 juegos muestran cruceta (4 botones en cruz) a la izquierda y dos botones A/B a la derecha, debajo de la pantalla del juego (sin tapar el canvas), con el mismo aspecto y posición.
+- [x] Los botones no usados por el juego (según la tabla de `touch`) aparecen atenuados y no reaccionan; los usados reaccionan al primer toque.
+- [x] Cada botón tiene `aria-label` con la etiqueta de la tabla.
+- [x] **Asteroides:** `←`/`→` rotan la nave, `↑` propulsa mientras se mantiene, `A` dispara; se puede rotar y disparar a la vez con dos dedos.
+- [x] **Tetris:** `←`/`→` mueven la pieza una celda por toque y repiten al mantener (220 ms de espera, luego cada ~90 ms); `↓` baja y repite; `↑` y `B` rotan una vez por toque sin repetir al mantener; `A` hace caída instantánea una vez por toque.
+- [x] **Snake:** las 4 direcciones giran la serpiente; el giro de 180° se ignora igual que con teclado; el primer toque válido la pone en marcha.
+- [x] **Arkanoid:** `←`/`→` mueven la paleta mientras se mantienen; arrastrar el dedo sobre el canvas mueve la paleta con la conversión de escala (el dedo sigue a la paleta a 375 px) y no se sale de `0`–`719`; el ratón en escritorio sigue funcionando.
+- [x] Arrastrar o tocar el canvas y los botones no desplaza la página ni hace zoom; mantener pulsado un botón no abre el menú contextual ni selecciona texto.
+- [x] Soltar un botón, cancelar el toque o sacar el dedo del botón libera la tecla: la nave deja de rotar/propulsar y la paleta deja de moverse (sin teclas pegadas).
+- [x] Al pulsar PAUSA, al terminar la partida (modal FIN DEL JUEGO) y al cambiar de pestaña, se liberan las teclas pulsadas y los botones no mueven nada hasta reanudar.
+- [x] Salir con SALIR y volver, o JUGAR DE NUEVO, no duplica eventos: un toque en `→` en Tetris mueve exactamente una celda.
+- [x] El teclado físico sigue funcionando en paralelo en un dispositivo híbrido (táctil + teclado).
 
 HUD y layout móvil (375×667 y 412×915):
 
-- [ ] A ≤ 720 px el HUD se muestra en dos columnas: stats (JUGADOR, PUNTUACIÓN, VIDAS, NIVEL en 2×2) y acciones (selector de skin, PAUSA, FIN, SALIR en 2×2), sin salirse del recuadro. Cambio pedido por el usuario tras probar en iPhone; sustituye a "una fila de stats sin JUGADOR".
-- [ ] El canvas 4:3 completo es visible sin scroll vertical dentro del reproductor a 375×667, y sin scroll horizontal.
-- [ ] El pie `.crt-bottom` no se parte en varias líneas.
-- [ ] Los controles táctiles quedan atenuados y sin respuesta con el juego en pausa; el modal FIN DEL JUEGO por encima de todo, y sus botones y el campo de nombre funcionan con toque.
-- [ ] A ≥ 721 px sin táctil, el HUD conserva su diseño actual (JUGADOR visible).
+- [x] A ≤ 720 px el HUD se muestra en dos columnas: stats (JUGADOR, PUNTUACIÓN, VIDAS, NIVEL en 2×2) y acciones (selector de skin, PAUSA, FIN, SALIR en 2×2), sin salirse del recuadro. Cambio pedido por el usuario tras probar en iPhone; sustituye a "una fila de stats sin JUGADOR".
+- [x] El canvas 4:3 completo es visible sin scroll vertical dentro del reproductor a 375×667, y sin scroll horizontal.
+- [x] El pie `.crt-bottom` no se parte en varias líneas.
+- [x] Los controles táctiles quedan atenuados y sin respuesta con el juego en pausa; el modal FIN DEL JUEGO por encima de todo, y sus botones y el campo de nombre funcionan con toque.
+- [x] A ≥ 721 px sin táctil, el HUD conserva su diseño actual (JUGADOR visible).
 
 ## Decisiones tomadas y descartadas
 
