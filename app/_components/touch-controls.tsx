@@ -33,17 +33,17 @@ function fire(type: "keydown" | "keyup", button: TouchButton) {
   );
 }
 
-const DPAD: { id: TouchButton; glyph: string }[] = [
-  { id: "up", glyph: "↑" },
-  { id: "left", glyph: "←" },
-  { id: "right", glyph: "→" },
-  { id: "down", glyph: "↓" },
-];
+const ARROWS = {
+  up: "M12 4 L20 16 L4 16 Z",
+  right: "M8 4 L20 12 L8 20 Z",
+  down: "M4 8 L20 8 L12 20 Z",
+  left: "M16 4 L16 20 L4 12 Z",
+} as const;
 
-const ACTIONS: { id: TouchButton; glyph: string }[] = [
-  { id: "a", glyph: "A" },
-  { id: "b", glyph: "B" },
-];
+const DPAD = ["up", "left", "right", "down"] as const;
+
+// Orden visual: B a la izquierda, A a la derecha.
+const ACTIONS = ["b", "a"] as const;
 
 export function TouchControls({
   buttons,
@@ -133,15 +133,16 @@ export function TouchControls({
     }
   };
 
-  const renderButton = (id: TouchButton, glyph: string, cls: string) => {
+  const renderButton = (id: TouchButton) => {
     const label = buttons[id];
     const active = label !== undefined;
+    const isAction = id === "a" || id === "b";
     return (
       <button
         key={id}
         type="button"
         tabIndex={-1}
-        className={`tc-btn ${cls}`}
+        className={`tc-btn ${isAction ? "tc-ab" : "tc-dp"} tc-${id}`}
         aria-label={label ?? undefined}
         aria-hidden={active ? undefined : true}
         disabled={!active}
@@ -153,18 +154,39 @@ export function TouchControls({
         }
         onContextMenu={(e) => e.preventDefault()}
       >
-        <span aria-hidden="true">{glyph}</span>
+        {isAction ? (
+          <>
+            <span className="tc-ring" aria-hidden="true" />
+            <span className="tc-letter" aria-hidden="true">
+              {id === "a" ? "A" : "B"}
+            </span>
+          </>
+        ) : (
+          <svg className="tc-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={ARROWS[id as keyof typeof ARROWS]} fill="currentColor" />
+          </svg>
+        )}
       </button>
     );
   };
 
   return (
-    <div className="touch-controls" data-off={disabled || undefined}>
-      <div className="tc-dpad">
-        {DPAD.map((b) => renderButton(b.id, b.glyph, `tc-${b.id}`))}
-      </div>
-      <div className="tc-actions">
-        {ACTIONS.map((b) => renderButton(b.id, b.glyph, `tc-${b.id}`))}
+    <div
+      className="touch-controls"
+      role="group"
+      aria-label="Gamepad"
+      data-off={disabled || undefined}
+    >
+      <div className="tc-body">
+        <div className="tc-dpad">
+          {DPAD.map((id) => renderButton(id))}
+          <div className="tc-hub" aria-hidden="true">
+            <span className="tc-gem" />
+          </div>
+        </div>
+        <div className="tc-actions">
+          {ACTIONS.map((id) => renderButton(id))}
+        </div>
       </div>
     </div>
   );
