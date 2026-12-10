@@ -33,17 +33,27 @@ function fire(type: "keydown" | "keyup", button: TouchButton) {
   );
 }
 
-const DPAD: { id: TouchButton; glyph: string }[] = [
-  { id: "up", glyph: "↑" },
-  { id: "left", glyph: "←" },
-  { id: "right", glyph: "→" },
-  { id: "down", glyph: "↓" },
-];
+const ARROWS = {
+  up: "M12 4 L20 16 L4 16 Z",
+  right: "M8 4 L20 12 L8 20 Z",
+  down: "M4 8 L20 8 L12 20 Z",
+  left: "M16 4 L16 20 L4 12 Z",
+} as const;
 
-const ACTIONS: { id: TouchButton; glyph: string }[] = [
-  { id: "a", glyph: "A" },
-  { id: "b", glyph: "B" },
-];
+const DPAD = ["up", "left", "right", "down"] as const;
+
+// Orden visual: B a la izquierda, A a la derecha.
+const ACTIONS = ["b", "a"] as const;
+
+// Teclas físicas que el mando ya mapea (por `code`) → botón a resaltar.
+const PHYSICAL_KEYS: Record<string, TouchButton> = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Space: "a",
+  KeyX: "b",
+};
 
 export function TouchControls({
   buttons,
@@ -53,6 +63,7 @@ export function TouchControls({
   disabled: boolean;
 }) {
   const pressed = useRef<Map<TouchButton, Pressed>>(new Map());
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const release = useCallback((button: TouchButton, pointerId?: number) => {
     const state = pressed.current.get(button);
@@ -71,6 +82,46 @@ export function TouchControls({
   useEffect(() => {
     if (disabled) releaseAll();
   }, [disabled, releaseAll]);
+
+  // Resaltado por teclado físico (híbridos): solo eventos de confianza, para no
+  // duplicar el efecto de los KeyboardEvent sintéticos que lanza `fire`.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || disabled) return;
+    const lit = new Set<HTMLElement>();
+    const target = (e: KeyboardEvent) => {
+      const id = PHYSICAL_KEYS[e.code];
+      const el = id && root.querySelector<HTMLElement>(`.tc-${id}`);
+      return el instanceof HTMLButtonElement && !el.disabled ? el : null;
+    };
+    const clear = () => {
+      for (const el of lit) el.removeAttribute("data-on");
+      lit.clear();
+    };
+    const onDown = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
+      const el = target(e);
+      if (!el) return;
+      el.setAttribute("data-on", "");
+      lit.add(el);
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
+      const el = target(e);
+      if (!el) return;
+      el.removeAttribute("data-on");
+      lit.delete(el);
+    };
+    document.addEventListener("keydown", onDown);
+    document.addEventListener("keyup", onUp);
+    window.addEventListener("blur", clear);
+    return () => {
+      document.removeEventListener("keydown", onDown);
+      document.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", clear);
+      clear();
+    };
+  }, [disabled]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -133,15 +184,16 @@ export function TouchControls({
     }
   };
 
-  const renderButton = (id: TouchButton, glyph: string, cls: string) => {
+  const renderButton = (id: TouchButton) => {
     const label = buttons[id];
     const active = label !== undefined;
+    const isAction = id === "a" || id === "b";
     return (
       <button
         key={id}
         type="button"
         tabIndex={-1}
-        className={`tc-btn ${cls}`}
+        className={`tc-btn ${isAction ? "tc-ab" : "tc-dp"} tc-${id}`}
         aria-label={label ?? undefined}
         aria-hidden={active ? undefined : true}
         disabled={!active}
@@ -153,18 +205,40 @@ export function TouchControls({
         }
         onContextMenu={(e) => e.preventDefault()}
       >
-        <span aria-hidden="true">{glyph}</span>
+        {isAction ? (
+          <>
+            <span className="tc-ring" aria-hidden="true" />
+            <span className="tc-letter" aria-hidden="true">
+              {id === "a" ? "A" : "B"}
+            </span>
+          </>
+        ) : (
+          <svg className="tc-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={ARROWS[id as keyof typeof ARROWS]} fill="currentColor" />
+          </svg>
+        )}
       </button>
     );
   };
 
   return (
-    <div className="touch-controls" data-off={disabled || undefined}>
-      <div className="tc-dpad">
-        {DPAD.map((b) => renderButton(b.id, b.glyph, `tc-${b.id}`))}
-      </div>
-      <div className="tc-actions">
-        {ACTIONS.map((b) => renderButton(b.id, b.glyph, `tc-${b.id}`))}
+    <div
+      ref={rootRef}
+      className="touch-controls"
+      role="group"
+      aria-label="Gamepad"
+      data-off={disabled || undefined}
+    >
+      <div className="tc-body">
+        <div className="tc-dpad">
+          {DPAD.map((id) => renderButton(id))}
+          <div className="tc-hub" aria-hidden="true">
+            <span className="tc-gem" />
+          </div>
+        </div>
+        <div className="tc-actions">
+          {ACTIONS.map((id) => renderButton(id))}
+        </div>
       </div>
     </div>
   );
