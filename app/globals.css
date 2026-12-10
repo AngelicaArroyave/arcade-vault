@@ -1476,17 +1476,78 @@ a {
     -webkit-tap-highlight-color: transparent;
     touch-action: none;
   }
+  /* botones A/B */
   .tc-ab {
-    --tc: var(--cyan);
+    position: relative;
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    color: var(--tc);
-    background: rgba(var(--tc), 0.2);
     border: 2px solid currentColor;
+    background:
+      radial-gradient(
+        circle at 32% 26%,
+        rgba(255, 255, 255, 0.25),
+        transparent 50%
+      ),
+      radial-gradient(circle at 50% 55%, var(--ab-mid), var(--ab-deep) 75%);
+    box-shadow:
+      0 6px 0 #050507,
+      0 0 22px var(--ab-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+    transition:
+      transform 80ms,
+      box-shadow 140ms;
+  }
+  .tc-b {
+    color: var(--cyan);
+    --ab-mid: rgba(0, 200, 230, 0.7);
+    --ab-deep: rgba(0, 50, 70, 0.95);
+    --ab-glow: rgba(0, 245, 255, 0.4);
+    --ab-text: var(--cyan);
   }
   .tc-a {
-    --tc: var(--magenta);
+    color: var(--magenta);
+    --ab-mid: rgba(255, 0, 110, 0.7);
+    --ab-deep: rgba(110, 0, 40, 0.95);
+    --ab-glow: rgba(255, 0, 110, 0.4);
+    --ab-text: var(--magenta);
+  }
+  .tc-letter {
+    position: relative;
+    z-index: 2;
+    font-family: var(--pixel);
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: 0.02em;
+    text-shadow:
+      0 0 8px var(--ab-text),
+      0 0 18px var(--ab-text),
+      0 1px 0 rgba(0, 0, 0, 0.6);
+  }
+  .tc-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px dashed currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 140ms,
+      transform 200ms;
+  }
+  .tc-ab:active,
+  .tc-ab[data-on] {
+    transform: translateY(4px) scale(0.97);
+    box-shadow:
+      0 1px 0 #050507,
+      0 0 36px var(--ab-glow),
+      inset 0 0 18px rgba(0, 0, 0, 0.5);
+  }
+  .tc-ab:active .tc-ring,
+  .tc-ab[data-on] .tc-ring {
+    opacity: 1;
+    transform: scale(1.08);
   }
 
   /* pulsación cruceta */

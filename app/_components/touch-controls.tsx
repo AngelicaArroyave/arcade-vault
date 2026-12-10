@@ -45,6 +45,16 @@ const DPAD = ["up", "left", "right", "down"] as const;
 // Orden visual: B a la izquierda, A a la derecha.
 const ACTIONS = ["b", "a"] as const;
 
+// Teclas físicas que el mando ya mapea (por `code`) → botón a resaltar.
+const PHYSICAL_KEYS: Record<string, TouchButton> = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Space: "a",
+  KeyX: "b",
+};
+
 export function TouchControls({
   buttons,
   disabled,
@@ -53,6 +63,7 @@ export function TouchControls({
   disabled: boolean;
 }) {
   const pressed = useRef<Map<TouchButton, Pressed>>(new Map());
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const release = useCallback((button: TouchButton, pointerId?: number) => {
     const state = pressed.current.get(button);
@@ -71,6 +82,46 @@ export function TouchControls({
   useEffect(() => {
     if (disabled) releaseAll();
   }, [disabled, releaseAll]);
+
+  // Resaltado por teclado físico (híbridos): solo eventos de confianza, para no
+  // duplicar el efecto de los KeyboardEvent sintéticos que lanza `fire`.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || disabled) return;
+    const lit = new Set<HTMLElement>();
+    const target = (e: KeyboardEvent) => {
+      const id = PHYSICAL_KEYS[e.code];
+      const el = id && root.querySelector<HTMLElement>(`.tc-${id}`);
+      return el instanceof HTMLButtonElement && !el.disabled ? el : null;
+    };
+    const clear = () => {
+      for (const el of lit) el.removeAttribute("data-on");
+      lit.clear();
+    };
+    const onDown = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
+      const el = target(e);
+      if (!el) return;
+      el.setAttribute("data-on", "");
+      lit.add(el);
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
+      const el = target(e);
+      if (!el) return;
+      el.removeAttribute("data-on");
+      lit.delete(el);
+    };
+    document.addEventListener("keydown", onDown);
+    document.addEventListener("keyup", onUp);
+    window.addEventListener("blur", clear);
+    return () => {
+      document.removeEventListener("keydown", onDown);
+      document.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", clear);
+      clear();
+    };
+  }, [disabled]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -172,6 +223,7 @@ export function TouchControls({
 
   return (
     <div
+      ref={rootRef}
       className="touch-controls"
       role="group"
       aria-label="Gamepad"
