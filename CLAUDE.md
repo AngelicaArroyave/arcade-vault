@@ -70,6 +70,7 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 
 - `/spec` and `/spec-impl` (`.claude/skills/`, from `npx skills@latest add Klerith/fernando-skills`): write and implement specs.
 - `/add-game <carpeta de references/started-games | descripción>` (`.claude/skills/add-game/`, with `contrato.md` and `template.md`) genera la spec para añadir un juego real con leaderboard. Solo escribe en `specs/`. Se implementa luego con `/spec-impl`. Reference ports in `references/started-games/`, extra assets in `references/source-assets/`.
+- `/spec-impl-game <NN-juego-id>` (`.claude/skills/spec-impl-game/`): igual que `/spec-impl` (lee y sigue su SKILL.md) para specs de juegos; al terminar y verificar los criterios lanza en secuencia `@skin-designer` y luego `@mobile-porter` para el juego.
 - `frontend-design`: usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
 
 ```bash

@@ -1,5 +1,6 @@
 import { createArkanoidGame } from "./arkanoid/engine";
 import { createAsteroidsGame } from "./asteroids/engine";
+import { createFroggerGame } from "./frogger/engine";
 import { createSnakeGame } from "./snake/engine";
 import { createTetrisGame } from "./tetris/engine";
 import type { SkinId } from "./skins";
@@ -68,6 +69,19 @@ export const REAL_GAMES: Record<string, RealGame> = {
       down: "ABAJO",
       left: "IZQUIERDA",
       right: "DERECHA",
+    },
+  },
+  frogger: {
+    create: createFroggerGame,
+    width: 640,
+    height: 560,
+    lives: 3,
+    controls: "← ↑ → ↓ / WASD SALTAR",
+    touch: {
+      up: "SALTAR ARRIBA",
+      down: "SALTAR ABAJO",
+      left: "SALTAR IZQUIERDA",
+      right: "SALTAR DERECHA",
     },
   },
 };

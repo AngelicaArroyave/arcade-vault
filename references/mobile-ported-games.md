@@ -9,3 +9,4 @@ Actualizado por el agente `@mobile-porter`.
 | tetris     | ✅    | ← → ↓      | —       | ✅        | 2026-12-07 | ↑ y B rotan, A caída, ↓ baja. |
 | arkanoid   | ✅    | ← →        | ✅      | ✅        | 2026-12-07 | `pointermove`/`pointerdown` en canvas. P/Esc y selector de nivel no accesibles en táctil. |
 | snake      | ✅    | ← → ↓      | —       | ✅        | 2026-12-07 | 4 direcciones. |
+| frogger    | ✅    | ← → ↓      | —       | ✅        | 2026-12-10 | 4 direcciones (un salto por keydown; mantener ← → ↓ repite saltos por la capa táctil). A/B sin uso. Canvas 640×560 con contain en CRT 4:3. Verificación táctil real pendiente. |
