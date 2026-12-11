@@ -1727,8 +1727,16 @@ a {
   gap: 8px;
   margin: 22px 0 12px;
 }
+.modal .input-row {
+  align-items: stretch;
+}
+.modal .input-row > .btn {
+  flex-shrink: 0;
+  height: 44px;
+}
 .modal .input-row input {
   flex: 1;
+  min-width: 0;
   height: 44px;
   padding: 0 12px;
   background: var(--bg);
@@ -1739,6 +1747,23 @@ a {
 .modal .input-row input:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 10px rgba(0, 245, 255, 0.35);
+}
+/* En pantallas estrechas el input y el botón se apilan y caben en el recuadro */
+@media (max-width: 480px) {
+  .modal {
+    padding: 24px 16px;
+  }
+  .modal .input-row {
+    flex-direction: column;
+  }
+  .modal .input-row > .btn {
+    align-self: center; /* tamaño natural, igual que JUGAR DE NUEVO */
+    height: auto;
+  }
+  .modal .input-row input {
+    flex: none;
+    width: 100%;
+  }
 }
 .modal .actions {
   display: flex;

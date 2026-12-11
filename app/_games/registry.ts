@@ -77,6 +77,11 @@ export const REAL_GAMES: Record<string, RealGame> = {
     height: 560,
     lives: 3,
     controls: "← ↑ → ↓ / WASD SALTAR",
-    touch: {},
+    touch: {
+      up: "SALTAR ARRIBA",
+      down: "SALTAR ABAJO",
+      left: "SALTAR IZQUIERDA",
+      right: "SALTAR DERECHA",
+    },
   },
 };
