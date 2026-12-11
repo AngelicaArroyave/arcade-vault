@@ -161,6 +161,33 @@ FPS en los mismos pares (antes → después): frogger 26→44, 25→38, 43→46;
 
 Conclusión del paso: **la GPU baja 32–51 % en 4 de 5 juegos y Frogger queda igual (esperado: su coste está en su canvas, paso 5)**. El criterio "el FPS del escenario A no empeora" no se puede dar por demostrado con este equipo cargado; se confirma en el paso 8 con el equipo en reposo y build de producción.
 
+## Paso 4 — Bucle y pausa (2026-12-10)
+
+Respaldo de la medición: en el baseline (paso 1, escenario B) los 5 juegos gastaban en pausa casi lo mismo que jugando (Script 124–274 ms/s, Task 525–861 ms/s).
+
+Cambio (sin tocar el contrato `GameEngine`):
+
+- **Frogger** (`engine.ts`): bandera `needsDraw`. Se pinta si hubo cambio visible: cualquier frame con el juego en marcha (salvo en game over, donde el mundo está quieto y solo se pinta el frame que entra en él), `setPaused`, `setSkin`, `restart` y `visibilitychange`. Pausado o en game over el `requestAnimationFrame` sigue vivo (coste nulo) pero no llama a `draw()`.
+- **Asteroides, Tetris, Arkanoid, Snake** (`engine.ts`): bandera `frozenDrawn`. Con `frozen()` se pinta **un solo frame** al entrar en congelado (y de nuevo tras `setSkin`/`restart`); mientras no esté congelado el bucle es idéntico al anterior. Cubre también la pausa propia de Arkanoid (P/Esc: el overlay se pinta al entrar). Se aplicó a los 4 por el baseline B (mismo desperdicio) y porque el paso 4 lo prevé "si aplica"; el resto de optimizaciones de esos motores sigue condicionado al paso 7.
+
+### Resultado en pausa (móvil CPU 4×, 8 s, ms por segundo)
+
+| Juego (escenario B)  | Script antes → después | GPU antes → después |
+| -------------------- | ---------------------- | ------------------- |
+| frogger (A/B directo, mismas condiciones) | 328 / 356 → 75 / 38 | 1092 / 1063 → 87 / 73 |
+| asteroides           | 124 (paso 1) → 38      | ~1200 jugando → 64  |
+| tetris               | 274 (paso 1) → 33      | ~840 jugando → 64   |
+| arkanoid             | 204 (paso 1) → 40      | ~1020 jugando → 81  |
+| snake                | 145 (paso 1) → 54      | ~1150 jugando → 97  |
+
+(Frogger se midió restaurando el motor anterior unos minutos para un A/B directo. Los otros 4 se comparan con el baseline del paso 1 y con la GPU jugando, porque su GPU en pausa antes del cambio no se midió: no es un A/B directo.)
+
+### Verificación funcional (canvas comparado por hash de píxeles)
+
+Para los 5 juegos: el canvas queda estable en pausa; al reanudar vuelve a animarse; `FIN` muestra el modal de game over; JUGAR DE NUEVO reinicia y anima. Cambio de skin en pausa actualiza el canvas en frogger, asteroides, arkanoid y snake (tetris no tiene skins: `setSkin` vacío, ver nota). Arkanoid: la pausa propia (P) muestra el overlay, queda estable y reanuda. Snake: tras reanudar la serpiente avanza (una comprobación inicial dio falso negativo porque la serpiente había chocado con el muro).
+
+Nota: Tetris no implementa skins (`setSkin` no-op; ver `references/game-with-themes.md`); fuera del alcance de esta spec.
+
 ## Resultado "Después"
 
 _(pendiente, paso 8)_

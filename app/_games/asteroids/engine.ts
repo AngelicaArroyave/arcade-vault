@@ -323,12 +323,20 @@ export function createAsteroidsGame(
   let lastTime: number | null = null;
   let rafId = 0;
   let destroyed = false;
+  let frozenDrawn = false; // ya se pintó el frame congelado actual
 
   const loop = (ts: number) => {
     if (destroyed) return;
     if (frozen()) {
       lastTime = null; // el primer dt tras reanudar no salta
+      // Congelado el frame no cambia: se pinta una sola vez al entrar (o tras skin/reinicio).
+      if (frozenDrawn) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      frozenDrawn = true;
     } else {
+      frozenDrawn = false;
       const dt = lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, 0.05);
       lastTime = ts;
       update(dt);
@@ -359,6 +367,7 @@ export function createAsteroidsGame(
   return {
     setSkin(id) {
       colors = SKINS[id];
+      frozenDrawn = false;
     },
     setPaused(paused) {
       userPaused = paused;
@@ -368,6 +377,7 @@ export function createAsteroidsGame(
     restart() {
       initGame();
       clearKeys();
+      frozenDrawn = false;
       lastTime = null;
       syncCallbacks(true);
     },
