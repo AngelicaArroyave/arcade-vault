@@ -69,6 +69,9 @@ export function createFroggerGame(
     };
   }
 
+  // El canvas es 640×560 dentro de una pantalla CRT 4:3: se encaja sin deformar.
+  canvas.style.objectFit = "contain";
+
   // ── Estado ──────────────────────────────────────────────────────────────────
   let lanes: Lane[] = [];
   let frog: Frog = createFrog();
