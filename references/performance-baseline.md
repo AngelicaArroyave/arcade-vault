@@ -188,6 +188,53 @@ Para los 5 juegos: el canvas queda estable en pausa; al reanudar vuelve a animar
 
 Nota: Tetris no implementa skins (`setSkin` no-op; ver `references/game-with-themes.md`); fuera del alcance de esta spec.
 
+## Paso 5 — Frogger (2026-12-10)
+
+### Medición que lo respalda
+
+Operaciones de canvas por frame (contador sobre `CanvasRenderingContext2D.prototype`, 2 s de juego, móvil 412×915): Frogger hace **158 fillRect, 221 beginPath, 135 fill, 86 stroke, 115 ellipse, 121 arc, 15 roundRect, 20 save/restore**; Snake (800×600) hace 301 fillRect y solo 7 paths; Asteroides ~8 paths. Frogger tiene ~20× más operaciones de path por frame, y era el único juego cuyo CPU de GPU no bajaba al quitar el CSS de página (paso 2). Baseline de este paso (equipo en reposo, móvil CPU 4×, 6 s, 3 pasadas): **Script 225–272 ms/s, GPU 427–539 ms/s**.
+
+### Cambios (`app/_games/frogger/entities.ts`, `engine.ts`)
+
+1. **Tablero cacheado por skin**: `drawBoard` pinta una vez el tablero (franjas, ondas del río, líneas de carretera ≈ 115 de los 158 fillRect) en un canvas auxiliar, guardado en un `WeakMap` por objeto de skin, y lo compone con un `drawImage`. Al cambiar de skin `colors` cambia de referencia y se usa/crea su propia caché (sin invalidación manual). Si no hay contexto 2D auxiliar, cae al dibujo directo.
+2. **Sin `save()/restore()`** en rana y tortugas: una sola `setTransform` (misma matriz que translate·rotate·scale) y reseteo a identidad al terminar. Quita ~20 save/restore por frame.
+3. **Sin asignaciones por frame**: constantes de módulo para el ángulo de la rana, los lados `[-1, 1]` y las aletas de las tortugas (antes se creaban arrays por entidad y frame); el array de `rows` del tablero desaparece con la caché; las ruedas ya no crean el array `wheelXs`.
+4. **`ctx.font`/`textBaseline` fijados una vez** (`initContext` desde el motor); `drawGameOver` restaura la fuente del HUD al terminar.
+5. **Probado y descartado**: unir las 4–6 ruedas de un vehículo en un solo path. Cambiaba el antialiasing de los bordes de las ruedas (≈ 3 000 px de diferencia, máx 33/255, solo en ruedas), incumpliendo "aspecto idéntico"; se mantiene un fill por rueda.
+
+### Verificación de aspecto: idéntico bit a bit
+
+Reloj falso de Playwright (`page.clock`, pasos alineados a 16 ms) + `Math.random` con semilla: mismo estado de partida en dos ejecuciones. Hash de todos los píxeles del canvas (640×560) del motor anterior vs el nuevo, por skin y en dos instantes (3.5 s y 5.5 s de partida):
+
+| Skin    | 3.5 s antes = después | 5.5 s antes = después |
+| ------- | --------------------- | --------------------- |
+| classic | -648549808 ✔          | 636573876 ✔           |
+| neon    | -524187761 ✔          | 327967043 ✔           |
+| retro   | 1631877684 ✔          | -1480179982 ✔         |
+
+`tsc --noEmit` y `eslint app/_games/frogger` sin errores.
+
+### Medición después del cambio (2026-12-11)
+
+Mismo script y condiciones que el baseline del paso 5 (móvil 412×915, CPU 4×, 6 s, 3 pasadas, `next dev`, entrada por teclado):
+
+| Pasada | FPS | Frame p95 (ms) | Script (ms/s) | GPU (ms/s) | Long tasks (6 s) |
+| ------ | --- | -------------- | ------------- | ---------- | ---------------- |
+| 1      | 101 | 14.0           | 270           | 576        | 5                |
+| 2      | 111 | 13.9           | 237           | 441        | 4                |
+| 3      | 114 | 13.9           | 179           | 450        | 3                |
+
+Frente al baseline de Frogger (FPS 63.7, p95 27.7 ms; Script 225–272 ms/s, GPU 427–539 ms/s): **FPS +60–80 %, p95 a la mitad**; Script igual o algo menor; GPU sin cambio apreciable. Long tasks siguen presentes (3–5 por 6 s; modo dev y reinicios): se revisan en el paso 8 contra el build de producción. No se recontaron las operaciones de canvas por frame tras el cambio.
+
+### Comprobación en tiempo real (Playwright, 412×915)
+
+- Pausa: hash de píxeles del canvas estable durante 1.2 s ✔
+- Cambio de skin en pausa (classic → neon → retro → classic): 3 hashes distintos, el canvas se actualiza al instante y queda estable ✔
+- Reanudar: el canvas vuelve a animar ✔
+- FIN → modal FIN DEL JUEGO → JUGAR DE NUEVO: el modal desaparece y la partida arranca ✔
+- Consola: solo el error preexistente `instant-shell-url-data` (no relacionado) ✔
+- Capturas: `.playwright-mcp/frogger-paso5-neon-pausa.png`, `.playwright-mcp/frogger-paso5-neon-resume.png`.
+
 ## Resultado "Después"
 
 _(pendiente, paso 8)_

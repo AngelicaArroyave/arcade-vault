@@ -25,6 +25,7 @@ import {
   drawGoals,
   drawHud,
   drawLanes,
+  initContext,
   isSubmergedAt,
   type Direction,
   type Frog,
@@ -73,6 +74,7 @@ export function createFroggerGame(
   }
 
   let colors = SKINS[skinId];
+  initContext(ctx);
 
   // El canvas es 640×560 dentro de una pantalla CRT 4:3: se encaja sin deformar.
   canvas.style.objectFit = "contain";
