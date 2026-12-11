@@ -76,7 +76,7 @@ a {
     ),
     var(--bg);
 }
-.av-grid {
+.av-floor {
   /* perspective floor: plane + fade mask stay static */
   position: absolute;
   left: -10%;
@@ -89,7 +89,7 @@ a {
   opacity: 0.55;
   overflow: hidden;
 }
-.av-grid::before {
+.av-floor::before {
   /* grid lines: one extra tile on top, scrolled with transform (compositor-only) */
   content: "";
   position: absolute;

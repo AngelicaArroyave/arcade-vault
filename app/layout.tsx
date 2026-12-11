@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <div className="av-bg" aria-hidden="true">
-          <div className="av-grid" />
+          <div className="av-floor" />
         </div>
         <div className="av-noise" aria-hidden="true" />
         <div id="root">

@@ -129,7 +129,7 @@ Nota de equivalencia visual para el paso 3 (blend):
 
 Cambios (respaldados por el paso 2; ruido y sombras CRT **no** se tocan porque no mostraron efecto):
 
-1. **Rejilla del suelo con `transform`** (`app/globals.css`, `app/layout.tsx`): `.av-bg::before` pasa a un elemento real `.av-grid` (plano en perspectiva + máscara de desvanecido + opacidad, estáticos) con un `::before` hijo con las líneas, una baldosa (60 px) más alto, animado con `transform: translateY(0 → 60px)` en vez de `background-position`. La máscara no se mueve, así que el efecto no salta en el bucle. Keyframes nuevos `gridscroll-y`; `gridscroll` (usado por `.game-arena .grid-floor`) queda intacto. Requirió añadir `<div className="av-grid" />` dentro de `.av-bg` en `layout.tsx` (aprobado por el usuario).
+1. **Rejilla del suelo con `transform`** (`app/globals.css`, `app/layout.tsx`): `.av-bg::before` pasa a un elemento real `.av-floor` (plano en perspectiva + máscara de desvanecido + opacidad, estáticos) con un `::before` hijo con las líneas, una baldosa (60 px) más alto, animado con `transform: translateY(0 → 60px)` en vez de `background-position`. La máscara no se mueve, así que el efecto no salta en el bucle. Keyframes nuevos `gridscroll-y`; `gridscroll` (usado por `.game-arena .grid-floor`) queda intacto. Requirió añadir `<div className="av-floor" />` dentro de `.av-bg` en `layout.tsx` (aprobado por el usuario).
 2. **Sin `mix-blend-mode`**: `.crt-screen::after` (multiply → normal, matemáticamente idéntico: negro con alfa) y `.av-bg::after` (overlay → normal, con blanco al 1 % en vez de 3 % para igualar el efecto, que sobre fondo oscuro era casi nulo).
 3. No se añadió `will-change`/`contain` al canvas ni se pausó el fondo: la medición no los respalda.
 
@@ -164,3 +164,7 @@ Conclusión del paso: **la GPU baja 32–51 % en 4 de 5 juegos y Frogger queda i
 ## Resultado "Después"
 
 _(pendiente, paso 8)_
+
+### Corrección posterior al paso 3 (2026-12-10)
+
+La clase `.av-grid` que introduje colisionaba con la `.av-grid` ya existente (cuadrícula de tarjetas de `/biblioteca`, `library-browser.tsx`): rompía la vista de la biblioteca. Renombrada a **`.av-floor`** (`globals.css` y `layout.tsx`); biblioteca verificada (13 hijos en `.av-grid`, tarjetas visibles). Lección: las capturas del paso 3 solo cubrieron `/juegos/*/jugar`; para el paso 8 incluir `/`, `/biblioteca`, `/salon`.
