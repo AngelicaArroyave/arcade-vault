@@ -1,0 +1,130 @@
+# Rendimiento de los juegos reales — baseline y resultado (SPEC 12)
+
+## Paso 1 — Baseline "Antes" (2026-12-10)
+
+### Entorno y limitaciones
+
+- Chrome 158 (Windows 10/11, escritorio) controlado con Playwright MCP. Sin móvil real disponible.
+- "Móvil" = viewport 412×915 + `Emulation.setCPUThrottlingRate` 4× (CDP). "Escritorio" = 1280×800, sin throttling.
+- Servidor **`next dev`** (React en modo desarrollo, sin minificar): infla el scripting frente a producción. Repetir en `npm run build && npm run start` antes de la medición final (paso 8).
+- Entrada por **teclado simulado** cada 150 ms (no táctil; Playwright no emula `pointer: coarse` de forma fiable). Si el juego acaba, el script pulsa JUGAR DE NUEVO (reinicios en la tabla).
+- La pantalla refresca por encima de 60 Hz: los FPS superan 60 en los juegos ligeros. El FPS es el de `requestAnimationFrame`, no un tope de 60.
+- Métricas: `requestAnimationFrame` (FPS, p50/p95/máx del delta), `PerformanceObserver('longtask')` y `Performance.getMetrics` de CDP (TaskDuration, ScriptDuration, LayoutDuration, RecalcStyleDuration, en ms por segundo de reloj). **No hay Painting/Compositing/Raster separados**: se infiere como `Task − Script − Layout − Style` ("Otros").
+- El throttling CPU 4× **no empeoró** FPS/p95 frente a escritorio en ningún juego: la emulación no reproduce el cuello de botella móvil (probable GPU/compositor, ver Riesgos de la spec). Los resultados móviles no confirman por sí solos el lag reportado.
+- Script reutilizable: `.playwright-mcp/perf-measure.tpl.js` (sustituir `__GAME__`).
+- Error de consola preexistente en dev (no relacionado): `Route "/juegos/[id]/jugar": Next.js encountered URL data during prerendering or a navigation`.
+
+### Escenario A — jugando (móvil CPU 4×, 412×915, 30 s)
+
+| Juego     | FPS medio | Frame p95 (ms) | Frame máx (ms) | Long tasks (total 30 s / por 5 s) | Reinicios |
+| --------- | --------- | -------------- | -------------- | --------------------------------- | --------- |
+| frogger   | 63.7      | 27.7           | 297.6          | 18 (1283 ms) / 3.0                | 6         |
+| asteroides| 109.4     | 14.0           | 304.7          | 3 (192 ms) / 0.5                  | 0         |
+| tetris    | 102.0     | 14.0           | 131.6          | 30 (1868 ms) / 5.0                | 2         |
+| arkanoid  | 96.7      | 20.0           | 194.1          | 12 (837 ms) / 2.0                 | 3         |
+| snake     | 118.5     | 13.9           | 29.0           | 0 / 0                             | 0         |
+
+### Escenario B — en pausa (móvil CPU 4×, 10 s)
+
+| Juego     | FPS medio | Frame p95 (ms) | Long tasks (10 s) |
+| --------- | --------- | -------------- | ----------------- |
+| frogger   | 63.1      | 27.7           | 0                 |
+| asteroides| 106.9     | 14.0           | 1 (60 ms)         |
+| tetris    | 124.5     | 13.9           | 0                 |
+| arkanoid  | 107.2     | 14.0           | 0                 |
+| snake     | 112.7     | 14.0           | 0                 |
+
+### Escritorio sin throttling (regresión) — A 10 s / B 5 s
+
+| Juego     | A FPS | A p95 (ms) | A long tasks (10 s) | B FPS | B p95 (ms) |
+| --------- | ----- | ---------- | ------------------- | ----- | ---------- |
+| frogger   | 55.1  | 34.5       | 9                   | 61.4  | 27.8       |
+| asteroides| 82.8  | 20.9       | 1                   | 95.0  | 20.7       |
+| tetris    | 90.1  | 20.3       | 9                   | 100.9 | 14.2       |
+| arkanoid  | 61.7  | 34.5       | 6                   | 84.0  | 27.8       |
+| snake     | 79.1  | 20.9       | 0                   | 97.0  | 14.4       |
+
+### Reparto de tiempo del hilo principal (ms por segundo de reloj, móvil CPU 4×)
+
+| Juego     | Esc. | Task | Script | Style | Layout | Otros (paint/composite/GC) |
+| --------- | ---- | ---- | ------ | ----- | ------ | -------------------------- |
+| frogger   | A    | 664  | 281    | 34    | 5      | 344                        |
+| frogger   | B    | 525  | 208    | 29    | 0      | 288                        |
+| asteroides| A    | 604  | 124    | 49    | 0      | 431                        |
+| asteroides| B    | 647  | 124    | 58    | 0      | 465                        |
+| tetris    | A    | 877  | 345    | 54    | 3      | 475                        |
+| tetris    | B    | 861  | 274    | 66    | 0      | 521                        |
+| arkanoid  | A    | 847  | 237    | 45    | 3      | 562                        |
+| arkanoid  | B    | 876  | 204    | 55    | 0      | 617                        |
+| snake     | A    | 808  | 188    | 60    | 0      | 560                        |
+| snake     | B    | 600  | 145    | 47    | 0      | 408                        |
+
+Las 3 mayores partidas por juego (A, móvil) son siempre, en este orden: **Otros (paint/composite/GC) > Script > Style**. Layout es despreciable.
+
+### Hallazgos del baseline (sin cambios de código)
+
+1. **En pausa los 5 juegos siguen gastando el mismo hilo principal que jugando** (B ≈ A en Task, Script y Otros). Confirma que el bucle sigue dibujando congelado; en Frogger B = 525 ms/s de Task y 208 ms/s de Script, ~75 % del coste de A.
+2. **"Otros" domina (344–562 ms/s) y no depende del juego ni de la pausa**: apunta a la capa de página compartida (fondo animado, blend modes, noise, sombras), no a un motor concreto. A aislar en el paso 2.
+3. **Frogger es el único con FPS ≈ 60 y p95 28 ms incluso en pausa** y con p95 de 34.5 ms en escritorio durante A; los demás juegos corren a la frecuencia de la pantalla. Es el más pesado por frame.
+4. **Tetris y Frogger acumulan más long tasks** (5.0 y 3.0 por 5 s en móvil A). Ojo: Frogger y Tetris/Arkanoid incluyen reinicios; los long tasks pueden correlacionar con el reinicio y la creación del motor y no con el juego continuo. Revisar en paso 2/8 separando reinicios.
+5. Métricas objetivo (A móvil): todos los juegos cumplen ≥ 30 FPS y p95 ≤ 40 ms en esta medición; **no cumplen "sin long tasks > 50 ms"** frogger, asteroides, tetris y arkanoid. Escritorio: frogger (55.1 FPS, p95 34.5) y arkanoid (p95 34.5) no cumplen p95 ≤ 20 ms; snake y asteroides rozan el límite.
+
+### Pendiente en pasos siguientes
+
+- Paso 2 con overrides CSS para ver cuánto recupera cada efecto (y medir "Otros").
+- Medición definitiva contra build de producción y, si el usuario puede, en un móvil real (depuración remota) para obtener Painting/Compositing y GPU.
+
+## Paso 2 — Aislamiento de la capa de página (2026-12-10)
+
+Método: móvil 412×915 + CPU 4×, escenario A de 8 s por variante, `<style>` inyectado con `!important` tras la carga (solo en el navegador, **sin tocar el repo**). Las variantes son **acumulativas** (cada fila incluye las anteriores). Script: `.playwright-mcp/perf-isolate.tpl.js`. Además de lo del paso 1 se mide el **CPU del proceso GPU** (`SystemInfo.getProcessInfo`, ms de CPU por segundo de reloj; >1000 = más de un núcleo), porque el hilo principal ("Otros") no ve el compositor/raster.
+
+Variantes: 0 baseline · 1 `.av-bg::before{animation:none}` · 2 + `mix-blend-mode:normal` en `.av-bg::after` y `.crt-screen::after` · 3 + `.av-noise{display:none}` · 4 + `box-shadow:none` en `.crt`/`.crt-screen` · 5 + ocultar `.av-bg::before/::after` y `.crt-screen::after`.
+
+**CPU del proceso GPU (ms/s) — menor es mejor**
+
+| Juego      | 0 base | 1 sin anim. grid | 2 + sin blend | 3 + sin noise | 4 + sin sombras CRT | 5 + sin capa bg |
+| ---------- | ------ | ---------------- | ------------- | ------------- | ------------------- | --------------- |
+| frogger    | 1043   | 976              | 968           | 914           | 938                 | 961             |
+| asteroides | 1197   | 728              | 523           | 523           | 546                 | 470             |
+| tetris     | 840    | 483              | 359           | 350           | 356                 | 342             |
+| arkanoid   | 1024   | 536              | 372           | 387           | 348                 | 312             |
+| snake      | 1149   | 593              | 464           | 484           | 516                 | 505             |
+
+**FPS (p95 ms) en las mismas variantes**
+
+| Juego      | 0 base    | 1         | 2         | 3         | 4         | 5         |
+| ---------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| frogger    | 62 (27.8) | 86 (27.6) | 98 (15.1) | 91 (20.7) | 95 (14.8) | 94 (20.7) |
+| asteroides | 114 (14)  | 139 (7.3) | 121 (14)  | 124 (13.9)| 117 (13.9)| 131 (7.7) |
+| tetris     | 81 (20.6) | 114 (13.7)| 117 (13.7)| 125 (7.3) | 124 (7.4) | 123 (7.2) |
+| arkanoid   | 99 (20.6) | 118 (13.9)| 112 (13.9)| 112 (13.9)| 86 (27.6) | 61 (48.5) |
+| snake      | 120 (13.9)| 129 (13.8)| 139 (7.7) | 139 (7.7) | 124 (13.9)| 130 (13.8)|
+
+Hilo principal (Task/Script/"Otros"): sin cambios sistemáticos entre variantes (Task 680–930, Otros 310–600). La capa de página **no** pesa en el hilo principal; pesa en la GPU.
+
+### Qué paga y qué no
+
+| Cambio                                           | Efecto medido                                                                                                     | Decisión para el paso 3 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Animación `gridscroll` (`background-position`) del suelo en perspectiva | **El mayor**: −350 a −600 ms/s de GPU en asteroides, tetris, arkanoid y snake (≈ −40 a −50 %); FPS +8 a +40 %    | **Aplicar** (animar con `transform`, compositor-only, mismo aspecto) |
+| `mix-blend-mode` (scanlines `overlay` + CRT `multiply`) | Segundo: −100 a −210 ms/s adicionales en asteroides, tetris, arkanoid, snake                                      | **Aplicar** (ver nota de equivalencia) |
+| `.av-noise` (feTurbulence)                       | Sin efecto medible (±30 ms/s, dentro del ruido)                                                                    | **No tocar**            |
+| `box-shadow` de `.crt` y `.crt-screen`           | Sin efecto medible                                                                                                 | **No tocar**            |
+| Ocultar toda la capa de fondo/CRT (variante 5)   | Sin ganancia sobre 1+2                                                                                             | —                       |
+| Gamepad MK-II (`pulse-led`, glows)               | **No medido**: solo existe bajo `@media (pointer: coarse)`, que este Chrome de escritorio no activa              | Pendiente (móvil real)  |
+
+**Frogger es la excepción**: su CPU de GPU se queda en ~950–1040 ms/s con todas las variantes (incluida la capa de página oculta). El coste de GPU de Frogger viene de su propio canvas (muchas primitivas por frame, ver paso 5), no de la página. En FPS sí mejora al quitar el grid (62 → 86–98), pero a costa de una GPU igual de ocupada: el FPS de Frogger está limitado por otra cosa y no se recupera quitando CSS.
+
+Nota de equivalencia visual para el paso 3 (blend):
+- `.crt-screen::after` usa `multiply` con negro semitransparente. Multiplicar por negro con alfa `a` da `c·(1−a)`, idéntico a la mezcla normal con ese mismo negro y alfa: **cambiar a `normal` es visualmente idéntico**.
+- `.av-bg::after` usa `overlay` con blanco al 3 % × opacidad 0.6 sobre un fondo casi negro: la diferencia con `normal` es imperceptible, pero no matemáticamente nula. Se verificará con capturas antes/después (criterio de regresión).
+
+### Limitaciones de este paso
+
+- Una sola pasada por variante (8 s): hay ruido. Arkanoid en las variantes 4 y 5 empeora en FPS (86, 61) mientras su GPU sigue bajando; se interpreta como ruido de partida/reinicio, no como efecto de las sombras. Repetir las 2–3 variantes clave en el paso 3 al verificar.
+- El CPU del proceso GPU en este equipo puede incluir renderizado por software; la magnitud absoluta no es extrapolable a un móvil, pero el **orden relativo** de las causas sí es la mejor pista disponible.
+- Chrome de escritorio no activa `pointer: coarse`: el gamepad MK-II queda sin medir.
+
+## Resultado "Después"
+
+_(pendiente, paso 8)_
