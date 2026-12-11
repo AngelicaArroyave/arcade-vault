@@ -76,24 +76,39 @@ a {
     ),
     var(--bg);
 }
-.av-bg::before {
-  /* perspective floor grid */
-  content: "";
+.av-grid {
+  /* perspective floor: plane + fade mask stay static */
   position: absolute;
   left: -10%;
   right: -10%;
   bottom: -10%;
   height: 70%;
+  transform: perspective(600px) rotateX(60deg);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, black 0%, transparent 90%);
+  opacity: 0.55;
+  overflow: hidden;
+}
+.av-grid::before {
+  /* grid lines: one extra tile on top, scrolled with transform (compositor-only) */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60px;
+  bottom: 0;
   background:
     linear-gradient(to right, rgba(0, 245, 255, 0.22) 1px, transparent 1px) 0
       0 / 60px 60px,
     linear-gradient(to bottom, rgba(0, 245, 255, 0.22) 1px, transparent 1px) 0
       0 / 60px 60px;
-  transform: perspective(600px) rotateX(60deg);
-  transform-origin: center bottom;
-  mask-image: linear-gradient(to top, black 0%, transparent 90%);
-  animation: gridscroll 8s linear infinite;
-  opacity: 0.55;
+  will-change: transform;
+  animation: gridscroll-y 8s linear infinite;
+}
+@keyframes gridscroll-y {
+  to {
+    transform: translateY(60px);
+  }
 }
 @keyframes gridscroll {
   to {
@@ -109,10 +124,10 @@ a {
   inset: 0;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.03) 0 1px,
+    rgba(255, 255, 255, 0.01) 0 1px,
     transparent 1px 3px
   );
-  mix-blend-mode: overlay;
+  /* sin mix-blend-mode: el overlay sobre fondo oscuro era ~imperceptible y obligaba a recomponer cada frame */
   opacity: 0.6;
 }
 
@@ -1289,7 +1304,7 @@ a {
     transparent 2px 4px
   );
   pointer-events: none;
-  mix-blend-mode: multiply;
+  /* sin mix-blend-mode: multiply con negro + alfa == mezcla normal con ese negro y alfa */
 }
 .crt-screen::before {
   content: "";

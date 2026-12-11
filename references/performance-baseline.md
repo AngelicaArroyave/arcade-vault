@@ -125,6 +125,42 @@ Nota de equivalencia visual para el paso 3 (blend):
 - El CPU del proceso GPU en este equipo puede incluir renderizado por software; la magnitud absoluta no es extrapolable a un móvil, pero el **orden relativo** de las causas sí es la mejor pista disponible.
 - Chrome de escritorio no activa `pointer: coarse`: el gamepad MK-II queda sin medir.
 
+## Paso 3 — Capa de página (2026-12-10)
+
+Cambios (respaldados por el paso 2; ruido y sombras CRT **no** se tocan porque no mostraron efecto):
+
+1. **Rejilla del suelo con `transform`** (`app/globals.css`, `app/layout.tsx`): `.av-bg::before` pasa a un elemento real `.av-grid` (plano en perspectiva + máscara de desvanecido + opacidad, estáticos) con un `::before` hijo con las líneas, una baldosa (60 px) más alto, animado con `transform: translateY(0 → 60px)` en vez de `background-position`. La máscara no se mueve, así que el efecto no salta en el bucle. Keyframes nuevos `gridscroll-y`; `gridscroll` (usado por `.game-arena .grid-floor`) queda intacto. Requirió añadir `<div className="av-grid" />` dentro de `.av-bg` en `layout.tsx` (aprobado por el usuario).
+2. **Sin `mix-blend-mode`**: `.crt-screen::after` (multiply → normal, matemáticamente idéntico: negro con alfa) y `.av-bg::after` (overlay → normal, con blanco al 1 % en vez de 3 % para igualar el efecto, que sobre fondo oscuro era casi nulo).
+3. No se añadió `will-change`/`contain` al canvas ni se pausó el fondo: la medición no los respalda.
+
+### Verificación visual (3 viewports)
+
+Capturas antes/después en `.playwright-mcp/shots/` (canvas oculto, `animations: 'disabled'`, comparación píxel a píxel con `sharp`):
+
+| Viewport  | Diff medio por canal | Diff máx | Píxeles con diff > 3 | Dónde                                              |
+| --------- | -------------------- | -------- | -------------------- | -------------------------------------------------- |
+| 375×667   | 2.07                 | 244      | 16 490               | Badge de Next dev (animado) y rejilla inferior      |
+| 412×915   | 0.18                 | 27       | 3 548                | Rejilla inferior (antialiasing de líneas de 1 px)   |
+| 1280×800  | 0.12                 | 38       | 888                  | Rejilla inferior                                    |
+
+El diff alto de 375×667 viene del indicador de Next dev (se anima y está en la esquina) y de un texto dinámico del HUD, no del fondo. En la rejilla solo cambia el antialiasing de las líneas de 1 px (la capa ahora se rasteriza como capa propia). Revisión visual de recortes ×1, ×2 y ×4: fondo en perspectiva, scanlines y viñeta presentes y equivalentes.
+
+### Rendimiento: A/B intercalado "antes (simulado) / después"
+
+Medición con el equipo cargado por otras aplicaciones del usuario (Chrome, VS Code): el FPS absoluto es **muy ruidoso** y no es comparable con el baseline del paso 1 (hay tandas con 10–25 FPS en ambas variantes). Por eso se midió **en pares intercalados** (viejo, nuevo, viejo, nuevo, viejo, nuevo; 6 s cada uno, móvil CPU 4×), simulando el CSS viejo con overrides sobre el nuevo. El indicador estable es el CPU del proceso GPU (ms/s):
+
+| Juego      | GPU antes (3 pasadas)  | GPU después (3 pasadas) | Media antes → después |
+| ---------- | ---------------------- | ----------------------- | --------------------- |
+| frogger    | 538 / 549 / 784        | 625 / 569 / 616         | 624 → 603 (≈ igual)   |
+| asteroides | 687 / 510 / 317        | 418 / 412 / 203         | 505 → 344 (−32 %)     |
+| tetris     | 793 / 390 / 435        | 257 / 351 / 181         | 539 → 263 (−51 %)     |
+| arkanoid   | 808 / 557 / 479        | 313 / 380 / 374         | 615 → 356 (−42 %)     |
+| snake      | 745 / 763 / 924        | 405 / 392 / 388         | 811 → 395 (−51 %)     |
+
+FPS en los mismos pares (antes → después): frogger 26→44, 25→38, 43→46; arkanoid 58→64, 40→67, 36→62; snake 65→85, 74→84, 89→86; asteroides 46→73, 37→53, 15→10; tetris 56→17, 28→63, 25→10. Las parejas que empeoran (asteroides 3.ª, tetris 1.ª y 3.ª) coinciden con picos de carga ajena (p95 de 250–485 ms en ambas variantes, scripting 750–890 ms/s) y no con la capa de página (su GPU baja).
+
+Conclusión del paso: **la GPU baja 32–51 % en 4 de 5 juegos y Frogger queda igual (esperado: su coste está en su canvas, paso 5)**. El criterio "el FPS del escenario A no empeora" no se puede dar por demostrado con este equipo cargado; se confirma en el paso 8 con el equipo en reposo y build de producción.
+
 ## Resultado "Después"
 
 _(pendiente, paso 8)_
