@@ -1,6 +1,6 @@
 # SPEC 13 — Limpieza del catálogo y skins de Tetris
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 06, SPEC 07, SPEC 12 (infraestructura de skins en `app/_games/skins.ts`, ya usada por asteroides, arkanoid, snake y frogger)
 > **Date:** 2026-12-11
 > **Objective:** Dejar en el catálogo solo los juegos que existen en base de datos (retirando los 8 simulados) y añadir a Tetris las skins classic, neon y retro con cambio en caliente, igual que los demás juegos reales.
