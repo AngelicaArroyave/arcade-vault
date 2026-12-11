@@ -296,7 +296,78 @@ Repetir sin cambios de código da resultados muy distintos: arkanoid pasó de 92
 
 ## Resultado "Después"
 
-_(pendiente, paso 8)_
+## Paso 8 — Medición final (2026-12-11)
+
+### Entorno
+
+- **Build de producción** (`npm run build` + `next start -p 3100`), Chrome 158 con Playwright MCP, mismo script que el baseline (`.playwright-mcp/perf-measure.tpl.js`, puerto 3100). Móvil = 412×915 + CPU 4× (emulación, sin móvil real); escritorio = 1280×800 sin throttling. Entrada por teclado, **una sola pasada por juego** (A 30 s móvil / 10 s escritorio; B 10 s / 5 s).
+- Un `next dev` ajeno seguía inactivo en el puerto 3000 durante la medición.
+- Limitación: el baseline "Antes" se midió en `next dev` y el "Después" en producción. La comparación mezcla ambos efectos (código + modo dev); la parte atribuible a los cambios está en los pasos 3–5 (A/B intercalados). Una sola pasada: hay ruido (ver paso 7).
+
+### Escenario A — jugando, móvil CPU 4× (Antes → Después)
+
+| Juego      | FPS medio       | Frame p95 (ms)  | Long tasks (30 s) | Reinicios |
+| ---------- | --------------- | --------------- | ----------------- | --------- |
+| frogger    | 63.7 → 93.0     | 27.7 → 20.9     | 18 → 9 (820 ms)   | 6 → 6     |
+| asteroides | 109.4 → 122.2   | 14.0 → 13.9     | 3 → 1 (55 ms)     | 0 → 0     |
+| tetris     | 102.0 → 125.2   | 14.0 → 13.9     | 30 → 2 (105 ms)   | 2 → 2     |
+| arkanoid   | 96.7 → 89.3     | 20.0 → 27.5     | 12 → 12 (718 ms)  | 3 → 3     |
+| snake      | 118.5 → 110.6   | 13.9 → 14.0     | 0 → 0             | 0 → 0     |
+
+Arkanoid (−7.6 % FPS, p95 +37 %) y snake (−6.7 % FPS) quedan por debajo del baseline más de 5 %. El baseline era `next dev` y esta pasada es producción, con una sola pasada y reinicios de partida en arkanoid: las diferencias entre pasadas de este tamaño no son concluyentes (paso 7: arkanoid variaba 92 ↔ 58 FPS sin cambios de código). Aun así **el criterio "ningún juego empeora más de 5 %" no se puede dar por demostrado** para arkanoid y snake. Ver Pendiente.
+
+### Escenario B — pausa, móvil CPU 4× (Antes → Después)
+
+| Juego      | FPS medio       | Frame p95 (ms)  | Script (ms/s) | Long tasks |
+| ---------- | --------------- | --------------- | ------------- | ---------- |
+| frogger    | 63.1 → 134.1    | 27.7 → 13.5     | 208 → 44      | 0 → 0      |
+| asteroides | 106.9 → 108.4   | 14.0 → 20.8     | 124 → 57      | 1 → 0      |
+| tetris     | 124.5 → 127.3   | 13.9 → 13.9     | 274 → 48      | 0 → 0      |
+| arkanoid   | 107.2 → 111.5   | 14.0 → 20.8     | 204 → 54      | 0 → 0      |
+| snake      | 112.7 → 142.1   | 14.0 → 7.1      | 145 → 49      | 0 → 0      |
+
+Script en pausa cae 61–79 % en los 5 juegos. Task sigue en 630–735 ms/s: es "Otros"/Style (el compositor de la página, no JS) y no depende del motor.
+
+### Escritorio sin throttling — A 10 s / B 5 s (Antes → Después)
+
+| Juego      | A FPS           | A p95 (ms)    | A long tasks (10 s) | B FPS          | B p95 (ms)    |
+| ---------- | --------------- | ------------- | ------------------- | -------------- | ------------- |
+| frogger    | 55.1 → 127.7    | 34.5 → 13.9   | 9 → 0               | 61.4 → 144.4   | 27.8 → 7.1    |
+| asteroides | 82.8 → 124.4    | 20.9 → 13.9   | 1 → 0               | 95.0 → 144.4   | 20.7 → 7.1    |
+| tetris     | 90.1 → 143.7    | 20.3 → 7.1    | 9 → 0               | 100.9 → 144.4  | 14.2 → 7.1    |
+| arkanoid   | 61.7 → 99.0     | 34.5 → 20.8   | 6 → 0               | 84.0 → 144.2   | 27.8 → 7.1    |
+| snake      | 79.1 → 144.3    | 20.9 → 7.1    | 0 → 0               | 97.0 → 144.4   | 14.4 → 7.1    |
+
+### Criterios de métricas
+
+| Criterio                                              | Resultado |
+| ----------------------------------------------------- | --------- |
+| Móvil A ≥ 30 FPS y p95 ≤ 40 ms en los 5               | **Cumple** (89–125 FPS; p95 13.9–27.5) |
+| Sin long tasks > 50 ms en 5 s de juego continuo       | **Parcial**: snake 0; tetris (≈ 0.3 / 5 s) y asteroides (≈ 0.2 / 5 s) casi 0; frogger (≈ 1.5 / 5 s, con 6 reinicios) y arkanoid (≈ 2 / 5 s, con 3 reinicios) no. Los long tasks de frogger/arkanoid coinciden con reinicios (creación del motor); no se midió separando reinicios |
+| Escritorio ≥ 55 FPS y p95 ≤ 20 ms en los 5            | **Cumple en 4**; arkanoid p95 20.8 ms (límite, FPS 99) |
+| Ningún juego empeora > 5 % en FPS o p95 frente a baseline | **No demostrado** en móvil A para arkanoid y snake (ver arriba); mejora en frogger, asteroides y tetris, y mejora en los 5 en escritorio |
+
+### Regresión
+
+- **Consola** (producción): 0 errores y 0 warnings en `/`, `/biblioteca`, `/salon` y los 5 `/juegos/<id>/jugar`, en 375×667, 412×915 y 1280×800. En producción desaparece el error de `dev` que se arrastraba desde el baseline.
+- **Biblioteca**: 13 tarjetas en `.av-grid` en los 3 viewports (sin la colisión de `.av-grid` del paso 3).
+- **Grep**: `references/`, `av_scores`, `service_role` en `app/`: sin resultados.
+- **Diff contra `main`**: no toca `types.ts`, `registry.ts` ni `touch-controls.tsx`. Solo cambian los 5 motores, `frogger/entities.ts`, `globals.css` y `layout.tsx`.
+- **Lint**: 0 errores. **Build**: correcto.
+- **Visual**: captura de Frogger (skin classic) en producción: fondo en perspectiva, scanlines, viñeta, HUD y marco CRT presentes. No se repitió la comparación píxel a píxel de los 3 viewports (los pasos 3 y 5 la hicieron). El gamepad MK-II sigue **sin medir** (requiere `pointer: coarse`).
+
+### Pendiente / no verificado
+
+- **Móvil real** (depuración remota): no se hizo; la emulación CPU 4× no reproduce el cuello de GPU. No se midió el gamepad MK-II.
+- **Arkanoid y snake en móvil A**: no se puede afirmar que no empeoran > 5 %. Requiere 3+ pasadas por juego en el mismo modo (producción) con el equipo en reposo. Si arkanoid sigue por debajo, el candidato (paso 7) es cachear su capa de bloques.
+- **Long tasks > 50 ms** en frogger y arkanoid: separar los de reinicio de los de juego continuo.
+- **Profiler de React** sustituido por un contador temporal (paso 6); el criterio literal "con el Profiler" no se cumplió.
+- **Comparación visual píxel a píxel** de los 3 viewports no repetida en el paso 8; solo una captura de Frogger (classic) en producción.
+- Los criterios de aceptación marcados "No demostrado"/"Parcial" siguen abiertos. El cambio de estado de la spec lo decide el usuario.
+
+### Nota operativa
+
+Correr `npm run build` con un `next dev` activo en el mismo proyecto dejó el dev server roto (`Jest worker encountered 2 child process exceptions`, "Rendering…" eterno). Se resolvió parando el dev y borrando `.next`. Para medir en producción, parar antes el dev server o usar otro directorio de salida.
 
 ### Corrección posterior al paso 3 (2026-12-10)
 
