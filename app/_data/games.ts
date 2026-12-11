@@ -1,5 +1,5 @@
 export type GameColor = "cyan" | "magenta" | "yellow" | "green";
-export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
+export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER";
 
 export type Game = {
   id: string;
@@ -76,5 +76,4 @@ export const CATS: ("TODOS" | GameCategory)[] = [
   "ARCADE",
   "PUZZLE",
   "SHOOTER",
-  "VERSUS",
 ];
