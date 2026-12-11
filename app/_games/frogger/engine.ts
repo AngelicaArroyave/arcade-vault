@@ -1,4 +1,6 @@
 import type { GameCallbacks, GameEngine } from "../types";
+import type { SkinId } from "../skins";
+import { SKINS } from "./skins";
 import {
   COLS,
   GAME_OVER_DELAY,
@@ -58,6 +60,7 @@ const DIRECTIONS: Record<string, Direction> = {
 export function createFroggerGame(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skinId: SkinId = "classic",
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
@@ -68,6 +71,8 @@ export function createFroggerGame(
       setSkin: () => {},
     };
   }
+
+  let colors = SKINS[skinId];
 
   // El canvas es 640×560 dentro de una pantalla CRT 4:3: se encaja sin deformar.
   canvas.style.objectFit = "contain";
@@ -300,17 +305,21 @@ export function createFroggerGame(
 
   // ── Dibujo ──────────────────────────────────────────────────────────────────
   const draw = () => {
-    drawBoard(ctx);
-    drawGoals(ctx, goals);
-    drawLanes(ctx, lanes);
-    drawFrog(ctx, frog);
-    drawHud(ctx, {
-      score,
-      level,
-      lives,
-      timeRatio: timeLeft / (roundTimeFor(level) * 1000),
-    });
-    if (state === "gameover") drawGameOver(ctx, score);
+    drawBoard(ctx, colors);
+    drawGoals(ctx, goals, colors);
+    drawLanes(ctx, lanes, colors);
+    drawFrog(ctx, frog, colors);
+    drawHud(
+      ctx,
+      {
+        score,
+        level,
+        lives,
+        timeRatio: timeLeft / (roundTimeFor(level) * 1000),
+      },
+      colors,
+    );
+    if (state === "gameover") drawGameOver(ctx, score, colors);
   };
 
   // ── Bucle principal ─────────────────────────────────────────────────────────
@@ -338,8 +347,9 @@ export function createFroggerGame(
   rafId = requestAnimationFrame(loop);
 
   return {
-    // Las skins las añade @skin-designer; de momento no hay nada que cambiar.
-    setSkin() {},
+    setSkin(id) {
+      colors = SKINS[id];
+    },
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

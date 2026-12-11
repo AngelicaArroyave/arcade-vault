@@ -16,7 +16,9 @@ import {
   ROW_START,
   TURTLE_SUBMERGED_MS,
   TURTLE_VISIBLE_MS,
+  TURTLE_WARN_MS,
 } from "./constants";
+import type { FroggerColors } from "./skins";
 
 export type Direction = "up" | "down" | "left" | "right";
 
@@ -202,59 +204,35 @@ export function buildLanes(level: number): Lane[] {
 
 // ── Dibujo (primitivas canvas, sin sprites) ──────────────────────────────────
 
-const COLORS = {
-  goalZone: "#0b3d1f",
-  river: "#0a2a5a",
-  riverLine: "rgba(120, 180, 255, 0.12)",
-  safe: "#14532d",
-  road: "#15151c",
-  roadLine: "rgba(255, 255, 255, 0.25)",
-  mouth: "#052e16",
-  mouthBorder: "#f5c542",
-  frog: "#39ff14",
-  frogDark: "#1f9e0a",
-  eyeWhite: "#fff",
-  pupil: "#000",
-  log: "#8a5a2b",
-  logLine: "#5e3b17",
-  turtle: "#2e9e5b",
-  turtleScale: "#1d6e3e",
-  vehicles: ["#e63946", "#f5c542", "#3a86ff"],
-  truck: "#8d99ae",
-  truckCab: "#ef6c00",
-  wheel: "#111",
-  text: "#fff",
-  hudStroke: "#000",
-  hudBand: "rgba(0, 0, 0, 0.55)",
-  overlay: "rgba(0, 0, 0, 0.6)",
-};
-
 const HUD_H = 16; // franja de texto sobre la fila 0
 const BAR_Y = 16;
 const BAR_H = 4;
 const MOUTH_Y = 20;
 
-export function drawBoard(ctx: CanvasRenderingContext2D) {
+export function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  colors: FroggerColors,
+) {
   const rows: [number, number, string][] = [
-    [ROW_GOALS, ROW_GOALS, COLORS.goalZone],
-    [ROW_RIVER_TOP, ROW_RIVER_BOT, COLORS.river],
-    [ROW_SAFE_MID, ROW_SAFE_MID, COLORS.safe],
-    [ROW_ROAD_TOP, ROW_ROAD_BOT, COLORS.road],
-    [ROW_START, ROW_START, COLORS.safe],
+    [ROW_GOALS, ROW_GOALS, colors.goalZone],
+    [ROW_RIVER_TOP, ROW_RIVER_BOT, colors.river],
+    [ROW_SAFE_MID, ROW_SAFE_MID, colors.safe],
+    [ROW_ROAD_TOP, ROW_ROAD_BOT, colors.road],
+    [ROW_START, ROW_START, colors.safe],
   ];
   for (const [from, to, color] of rows) {
     ctx.fillStyle = color;
     ctx.fillRect(0, from * CELL, CANVAS_W, (to - from + 1) * CELL);
   }
   // Ondas del río
-  ctx.fillStyle = COLORS.riverLine;
+  ctx.fillStyle = colors.riverLine;
   for (let r = ROW_RIVER_TOP; r <= ROW_RIVER_BOT; r++) {
     for (let x = (r % 2) * 20; x < CANVAS_W; x += 80) {
       ctx.fillRect(x, r * CELL + CELL / 2 - 1, 24, 2);
     }
   }
   // Líneas discontinuas entre carriles
-  ctx.fillStyle = COLORS.roadLine;
+  ctx.fillStyle = colors.roadLine;
   for (let r = ROW_ROAD_TOP + 1; r <= ROW_ROAD_BOT; r++) {
     for (let x = 0; x < CANVAS_W; x += 40) {
       ctx.fillRect(x + 8, r * CELL - 1, 24, 2);
@@ -269,6 +247,7 @@ export function drawFrogShape(
   scale: number,
   facing: Direction,
   jumping: boolean,
+  colors: FroggerColors,
 ) {
   const angle = {
     up: 0,
@@ -281,7 +260,7 @@ export function drawFrogShape(
   ctx.rotate(angle);
   ctx.scale(scale, scale);
   // Patas
-  ctx.fillStyle = COLORS.frogDark;
+  ctx.fillStyle = colors.frogDark;
   const spread = jumping ? 4 : 0;
   for (const sx of [-1, 1]) {
     ctx.beginPath();
@@ -290,17 +269,17 @@ export function drawFrogShape(
     ctx.fill();
   }
   // Cuerpo 28×24
-  ctx.fillStyle = COLORS.frog;
+  ctx.fillStyle = colors.frog;
   ctx.beginPath();
   ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   // Ojos
   for (const sx of [-1, 1]) {
-    ctx.fillStyle = COLORS.eyeWhite;
+    ctx.fillStyle = colors.eyeWhite;
     ctx.beginPath();
     ctx.arc(sx * 6, -8, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = COLORS.pupil;
+    ctx.fillStyle = colors.pupil;
     ctx.beginPath();
     ctx.arc(sx * 6, -9, 2, 0, Math.PI * 2);
     ctx.fill();
@@ -308,7 +287,11 @@ export function drawFrogShape(
   ctx.restore();
 }
 
-export function drawFrog(ctx: CanvasRenderingContext2D, frog: Frog) {
+export function drawFrog(
+  ctx: CanvasRenderingContext2D,
+  frog: Frog,
+  colors: FroggerColors,
+) {
   const t = frog.animating ? Math.min(1, frog.animT / JUMP_MS) : 0;
   const col = frog.col + (frog.targetCol - frog.col) * t;
   const row = frog.row + (frog.targetRow - frog.row) * t;
@@ -319,24 +302,26 @@ export function drawFrog(ctx: CanvasRenderingContext2D, frog: Frog) {
     1,
     frog.facing,
     frog.animating,
+    colors,
   );
 }
 
 export function drawGoals(
   ctx: CanvasRenderingContext2D,
   goals: readonly boolean[],
+  colors: FroggerColors,
 ) {
   GOAL_START_COLS.forEach((start, i) => {
     const x = start * CELL;
     const w = GOAL_WIDTH * CELL;
     const h = CELL - MOUTH_Y;
-    ctx.fillStyle = COLORS.mouth;
+    ctx.fillStyle = colors.mouth;
     ctx.fillRect(x + 2, MOUTH_Y, w - 4, h);
-    ctx.strokeStyle = COLORS.mouthBorder;
+    ctx.strokeStyle = colors.mouthBorder;
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 2, MOUTH_Y, w - 4, h);
     if (goals[i]) {
-      drawFrogShape(ctx, x + w / 2, MOUTH_Y + h / 2, 0.55, "up", false);
+      drawFrogShape(ctx, x + w / 2, MOUTH_Y + h / 2, 0.55, "up", false, colors);
     }
   });
 }
@@ -346,6 +331,7 @@ function drawVehicle(
   e: Entity,
   lane: Lane,
   idx: number,
+  colors: FroggerColors,
 ) {
   const x = e.col * CELL;
   const y = lane.row * CELL + 6;
@@ -353,21 +339,21 @@ function drawVehicle(
   const h = CELL - 12;
   const truck = e.type === "truck";
   ctx.fillStyle = truck
-    ? COLORS.truck
-    : COLORS.vehicles[(lane.row + idx) % COLORS.vehicles.length];
+    ? colors.truck
+    : colors.vehicles[(lane.row + idx) % colors.vehicles.length];
   ctx.fillRect(x + 2, y, w - 4, h);
   if (truck) {
     // Cabina en el lado hacia el que avanza
     const cabW = CELL - 8;
-    ctx.fillStyle = COLORS.truckCab;
+    ctx.fillStyle = colors.truckCab;
     ctx.fillRect(lane.dir === 1 ? x + w - cabW - 2 : x + 2, y, cabW, h);
   } else {
     // Parabrisas
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillStyle = colors.windshield;
     ctx.fillRect(lane.dir === 1 ? x + w - 14 : x + 6, y + 3, 8, h - 6);
   }
   // Ruedas
-  ctx.fillStyle = COLORS.wheel;
+  ctx.fillStyle = colors.wheel;
   const wheelXs = truck ? [x + 10, x + w / 2, x + w - 10] : [x + 9, x + w - 9];
   for (const wx of wheelXs) {
     for (const wy of [y, y + h]) {
@@ -378,16 +364,21 @@ function drawVehicle(
   }
 }
 
-function drawLog(ctx: CanvasRenderingContext2D, e: Entity, row: number) {
+function drawLog(
+  ctx: CanvasRenderingContext2D,
+  e: Entity,
+  row: number,
+  colors: FroggerColors,
+) {
   const x = e.col * CELL;
   const y = row * CELL + 6;
   const w = e.width * CELL;
   const h = CELL - 12;
-  ctx.fillStyle = COLORS.log;
+  ctx.fillStyle = colors.log;
   ctx.beginPath();
   ctx.roundRect(x + 1, y, w - 2, h, 8);
   ctx.fill();
-  ctx.strokeStyle = COLORS.logLine;
+  ctx.strokeStyle = colors.logLine;
   ctx.lineWidth = 2;
   for (let lx = x + 14; lx < x + w - 8; lx += 22) {
     ctx.beginPath();
@@ -397,44 +388,113 @@ function drawLog(ctx: CanvasRenderingContext2D, e: Entity, row: number) {
   }
 }
 
-function drawTurtles(ctx: CanvasRenderingContext2D, e: Entity, row: number) {
+// Tortuga vista desde arriba, mirando hacia donde avanza el carril.
+function drawTurtleShape(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  dir: 1 | -1,
+  outlineOnly: boolean,
+  colors: FroggerColors,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(dir, 1); // el dibujo mira a la derecha
+  const parts = () => {
+    // Aletas
+    for (const [fx, fy] of [
+      [6, -11],
+      [6, 11],
+      [-8, -10],
+      [-8, 10],
+    ]) {
+      ctx.moveTo(fx + 6, fy);
+      ctx.ellipse(fx, fy, 6, 3.5, fy < 0 ? -0.5 : 0.5, 0, Math.PI * 2);
+    }
+    // Cabeza y cola
+    ctx.moveTo(23, 0);
+    ctx.arc(18, 0, 5, 0, Math.PI * 2);
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(-20, 2);
+    ctx.lineTo(-20, -2);
+    ctx.closePath();
+    // Caparazón
+    ctx.moveTo(15, 0);
+    ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI * 2);
+  };
+  if (outlineOnly) {
+    ctx.beginPath();
+    parts();
+    ctx.strokeStyle = colors.turtleSunk;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  ctx.beginPath();
+  parts();
+  ctx.fillStyle = colors.turtle;
+  ctx.fill();
+  // Dibujo del caparazón: placa central y divisiones
+  ctx.strokeStyle = colors.turtleScale;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI * 2);
+  ctx.moveTo(-6, -9);
+  ctx.lineTo(-3, -3);
+  ctx.lineTo(-3, 3);
+  ctx.lineTo(-6, 9);
+  ctx.moveTo(6, -9);
+  ctx.lineTo(3, -3);
+  ctx.lineTo(3, 3);
+  ctx.lineTo(6, 9);
+  ctx.moveTo(-3, -3);
+  ctx.lineTo(3, -3);
+  ctx.moveTo(-3, 3);
+  ctx.lineTo(3, 3);
+  ctx.stroke();
+  // Ojo
+  ctx.fillStyle = colors.pupil;
+  ctx.beginPath();
+  ctx.arc(20, -2, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTurtles(
+  ctx: CanvasRenderingContext2D,
+  e: Entity,
+  lane: Lane,
+  colors: FroggerColors,
+) {
+  const t = e.cycleT ?? 0;
+  // Aviso: parpadea justo antes de sumergirse.
+  const warning =
+    !e.submerged &&
+    t >= TURTLE_VISIBLE_MS - TURTLE_WARN_MS &&
+    Math.floor(t / 150) % 2 === 0;
   for (let i = 0; i < e.width; i++) {
     const cx = (e.col + i + 0.5) * CELL;
-    const cy = (row + 0.5) * CELL;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-    if (e.submerged) {
-      ctx.strokeStyle = "rgba(46, 158, 91, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      continue;
-    }
-    ctx.fillStyle = COLORS.turtle;
-    ctx.fill();
-    ctx.strokeStyle = COLORS.turtleScale;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - 8, cy);
-    ctx.lineTo(cx + 8, cy);
-    ctx.moveTo(cx, cy - 8);
-    ctx.lineTo(cx, cy + 8);
-    ctx.stroke();
+    const cy = (lane.row + 0.5) * CELL;
+    if (warning) ctx.globalAlpha = 0.35;
+    drawTurtleShape(ctx, cx, cy, lane.dir, !!e.submerged, colors);
+    ctx.globalAlpha = 1;
   }
 }
 
 export function drawLanes(
   ctx: CanvasRenderingContext2D,
   lanes: readonly Lane[],
+  colors: FroggerColors,
 ) {
   for (const lane of lanes) {
     lane.entities.forEach((e, idx) => {
       if (e.type === "car" || e.type === "truck") {
-        drawVehicle(ctx, e, lane, idx);
+        drawVehicle(ctx, e, lane, idx, colors);
       } else if (e.type === "log") {
-        drawLog(ctx, e, lane.row);
+        drawLog(ctx, e, lane.row, colors);
       } else {
-        drawTurtles(ctx, e, lane.row);
+        drawTurtles(ctx, e, lane, colors);
       }
     });
   }
@@ -447,14 +507,18 @@ export type HudState = {
   timeRatio: number; // 0–1
 };
 
-export function drawHud(ctx: CanvasRenderingContext2D, hud: HudState) {
-  ctx.fillStyle = COLORS.hudBand;
+export function drawHud(
+  ctx: CanvasRenderingContext2D,
+  hud: HudState,
+  colors: FroggerColors,
+) {
+  ctx.fillStyle = colors.hudBand;
   ctx.fillRect(0, 0, CANVAS_W, HUD_H);
   ctx.font = "bold 12px monospace";
   ctx.textBaseline = "middle";
   ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.hudStroke;
-  ctx.fillStyle = COLORS.text;
+  ctx.strokeStyle = colors.hudStroke;
+  ctx.fillStyle = colors.text;
   const y = HUD_H / 2 + 1;
   ctx.textAlign = "left";
   ctx.strokeText(`Score: ${hud.score}`, 8, y);
@@ -463,7 +527,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, hud: HudState) {
   ctx.strokeText(`Nivel: ${hud.level}`, CANVAS_W / 2, y);
   ctx.fillText(`Nivel: ${hud.level}`, CANVAS_W / 2, y);
   // Vidas: un círculo verde por vida
-  ctx.fillStyle = COLORS.frog;
+  ctx.fillStyle = colors.frog;
   for (let i = 0; i < hud.lives; i++) {
     ctx.beginPath();
     ctx.arc(CANVAS_W - 14 - i * 18, HUD_H / 2, 5, 0, Math.PI * 2);
@@ -471,14 +535,19 @@ export function drawHud(ctx: CanvasRenderingContext2D, hud: HudState) {
   }
   // Barra de tiempo
   const r = Math.max(0, Math.min(1, hud.timeRatio));
-  ctx.fillStyle = r > 0.5 ? "#39ff14" : r > 0.25 ? "#ffd60a" : "#ff3b30";
+  ctx.fillStyle =
+    r > 0.5 ? colors.timeHigh : r > 0.25 ? colors.timeMid : colors.timeLow;
   ctx.fillRect(0, BAR_Y, CANVAS_W * r, BAR_H);
 }
 
-export function drawGameOver(ctx: CanvasRenderingContext2D, score: number) {
-  ctx.fillStyle = COLORS.overlay;
+export function drawGameOver(
+  ctx: CanvasRenderingContext2D,
+  score: number,
+  colors: FroggerColors,
+) {
+  ctx.fillStyle = colors.overlay;
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-  ctx.fillStyle = COLORS.text;
+  ctx.fillStyle = colors.text;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "bold 56px monospace";

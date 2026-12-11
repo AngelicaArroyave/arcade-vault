@@ -41,5 +41,6 @@ export const MIN_ROUND_TIME = 8;
 export const LEVEL_SPEED_FACTOR = 1.15;
 
 // Tortugas: ciclo de inmersión (ms)
-export const TURTLE_VISIBLE_MS = 3000;
+export const TURTLE_VISIBLE_MS = 5000;
 export const TURTLE_SUBMERGED_MS = 1500;
+export const TURTLE_WARN_MS = 1200; // parpadeo previo a sumergirse
