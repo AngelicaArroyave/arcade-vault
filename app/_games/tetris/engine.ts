@@ -43,7 +43,10 @@ const GAME_KEYS = [
   "KeyX",
 ];
 
-const fmt = (n: number) => n.toLocaleString("es-ES");
+// Un único formateador: `toLocaleString("es-ES")` crea un Intl.NumberFormat en
+// cada llamada y se invoca 3 veces por frame. Misma salida, sin el coste.
+const numberFormat = new Intl.NumberFormat("es-ES");
+const fmt = (n: number) => numberFormat.format(n);
 
 export function createTetrisGame(
   canvas: HTMLCanvasElement,

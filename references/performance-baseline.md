@@ -235,6 +235,65 @@ Frente al baseline de Frogger (FPS 63.7, p95 27.7 ms; Script 225–272 ms/s, GPU
 - Consola: solo el error preexistente `instant-shell-url-data` (no relacionado) ✔
 - Capturas: `.playwright-mcp/frogger-paso5-neon-pausa.png`, `.playwright-mcp/frogger-paso5-neon-resume.png`.
 
+## Paso 6 — React durante la partida (2026-12-11)
+
+### Medición
+
+El Profiler de React no está disponible desde Playwright. Se sustituyó por un contador temporal (no commiteado, ya revertido) en el cuerpo de `GamePlayer` y en el efecto de creación del motor de `GameCanvas`. Móvil 412×915, 10 s de entrada continua por teclado, `next dev`:
+
+| Juego      | Renders de `GamePlayer` en 10 s | Motores creados (total sesión) |
+| ---------- | ------------------------------- | ------------------------------ |
+| frogger    | 34                              | 2                              |
+| asteroides | 2                               | 2                              |
+| tetris     | 52                              | 2                              |
+| arkanoid   | 26                              | 2                              |
+| snake      | 10                              | 2                              |
+
+- A ~60–120 fps habría > 600 renders en 10 s: **no hay re-render por frame**. Los renders coinciden con cambios reales de puntuación, vidas, nivel, game over y reinicio (Tetris es el que más puntúa por pieza).
+- Causa: los 5 motores emiten `onScore/onLives/onLevel` solo si el valor cambió (`syncCallbacks`), y `GamePlayer` solo guarda ese valor en `useState`.
+- Motor creado 2 veces: doble ejecución de efectos de React StrictMode en dev (montaje + simulacro); no se recrea durante la partida (`useEffect([create])`, `create` estable desde `REAL_GAMES`).
+
+### `useState`
+
+Sin cambios: `game-player.tsx` 10 `useState`, `game-canvas.tsx` 0, `touch-controls.tsx` 0. Todos alimentan el JSX o una prop: `score`, `lives`, `engineLevel` (HUD), `paused` (overlay y prop), `over` (modal), `nameDraft`, `saved`, `saving`, `saveError` (modal), `restartToken` (prop que dispara el reinicio del motor). Banderas de pausa, skin y callbacks ya viven en `useRef` en `GameCanvas`.
+
+### Decisión
+
+Por la regla de la spec ("ajustar solo si se confirma"), **sin cambios de código en este paso**. El HUD imperativo vía ref no se justifica: ahorraría renders que ocurren solo cuando el valor cambia.
+
+## Paso 7 — Otros motores (2026-12-11)
+
+### Medición tras los pasos 3–6 (escenario A, 30 s móvil CPU 4× / 10 s escritorio, `next dev`)
+
+| Juego      | Móvil FPS | Móvil p95 (ms) | Móvil long tasks (30 s) | Escritorio FPS | Escritorio p95 (ms) |
+| ---------- | --------- | -------------- | ----------------------- | -------------- | ------------------- |
+| asteroides | 95.6      | 21.0           | 15                      | 121.3          | 13.9                |
+| tetris     | 103.7     | 14.0           | 42                      | 89.9           | 20.7                |
+| arkanoid   | 92.4      | 20.8           | 28                      | 46.0           | 48.4                |
+| snake      | 108.6     | 20.5           | 10                      | 82.1           | 27.8                |
+
+Escenario B (pausa, móvil): Script 43–61 ms/s en los 4 juegos (baseline: 145–274 ms/s) y FPS 103–134; el paso 4 funciona en todos.
+
+Cumplen en móvil ≥ 30 FPS y p95 ≤ 40 ms. No cumplen "sin long tasks > 50 ms" ni (escritorio) arkanoid y snake p95 ≤ 20 ms.
+
+### Fiabilidad de la medición (importante)
+
+Repetir sin cambios de código da resultados muy distintos: arkanoid pasó de 92 a 58 FPS en móvil y de 46 a 32 FPS en escritorio entre dos pasadas idénticas; tetris pasó de 104 a 75 FPS tras una optimización que redujo su CPU. Máximos de frame de 300–640 ms y long tasks aparecen en todos los juegos, incluidos los que no cambiaron. Causas probables: modo dev (React sin minificar, `jsxDEV` y re-renders de React 475–490 ms por 8 s en el perfil), reinicios de partida por el script de entrada, y carga del equipo. **Las diferencias entre pasadas de menos de ~40 % no son concluyentes.** La comparación definitiva va en el paso 8 contra `npm run build && npm run start`, con varias pasadas.
+
+### Perfil de CPU (CDP `Profiler`, móvil CPU 4×, 8 s, muestreo 0.5 ms)
+
+- Tetris: `fmt` (`toLocaleString("es-ES")`, 3 llamadas por frame) = **960 ms de 8.9 s** (~11 %), más `drawStat` 291 ms. Hotspot real y propio del motor.
+- Arkanoid: `drawImage` 626 ms de 15.4 s (≈ 4 %; ~80 bloques con sprite por frame), `draw` 152 ms, `fillText` 105 ms. El resto es `(program)` nativo, no atribuible a una función. Ninguna función propia destaca como cuello de botella accionable.
+
+### Cambio aplicado
+
+`app/_games/tetris/engine.ts`: `fmt` usa un único `Intl.NumberFormat("es-ES")` creado una vez (misma salida que `toLocaleString("es-ES")`). Perfil posterior: `fmt` 960 → **124 ms** (−87 %). Sin cambio de jugabilidad ni de aspecto.
+
+### Sin cambios (decisión)
+
+- **Arkanoid, Snake, Asteroides**: no se tocan. Sin hotspot propio medido; las diferencias de FPS entre pasadas se explican por ruido. Optimizar sin evidencia contradice la spec. Cachear la capa de bloques de Arkanoid en un canvas auxiliar queda como candidato **solo si** la medición del paso 8 en producción sigue sin llegar a la métrica.
+- Los long tasks > 50 ms no se atribuyen a ningún motor concreto con esta medición; se reevalúan en el paso 8.
+
 ## Resultado "Después"
 
 _(pendiente, paso 8)_
