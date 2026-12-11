@@ -271,11 +271,20 @@ export function createSnakeGame(
   };
 
   // ── Bucle principal ─────────────────────────────────────────────────────────
+  let frozenDrawn = false; // ya se pintó el frame congelado actual
+
   const loop = (ts: number) => {
     if (destroyed || !fruitsImage) return;
     if (frozen()) {
       lastTime = null; // el primer dt tras reanudar no salta
+      // Congelado el frame no cambia: se pinta una sola vez al entrar (o tras skin/reinicio).
+      if (frozenDrawn) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      frozenDrawn = true;
     } else {
+      frozenDrawn = false;
       const dt =
         lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, MAX_DT);
       lastTime = ts;
@@ -307,6 +316,7 @@ export function createSnakeGame(
   return {
     setSkin(id) {
       colors = SKINS[id];
+      frozenDrawn = false;
     },
     setPaused(paused) {
       userPaused = paused;
@@ -316,6 +326,7 @@ export function createSnakeGame(
     },
     restart() {
       initGame();
+      frozenDrawn = false;
       lastTime = null;
       syncCallbacks(true);
     },

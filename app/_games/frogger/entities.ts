@@ -209,10 +209,31 @@ const BAR_Y = 16;
 const BAR_H = 4;
 const MOUTH_Y = 20;
 
+// El tablero solo depende de la skin: se pinta una vez en un canvas auxiliar
+// por `colors` (cada skin es un objeto estable) y después se compone con drawImage.
+const boardCache = new WeakMap<FroggerColors, HTMLCanvasElement>();
+
 export function drawBoard(
   ctx: CanvasRenderingContext2D,
   colors: FroggerColors,
 ) {
+  let cached = boardCache.get(colors);
+  if (!cached) {
+    cached = document.createElement("canvas");
+    cached.width = CANVAS_W;
+    cached.height = CANVAS_H;
+    const cctx = cached.getContext("2d");
+    if (!cctx) {
+      paintBoard(ctx, colors);
+      return;
+    }
+    paintBoard(cctx, colors);
+    boardCache.set(colors, cached);
+  }
+  ctx.drawImage(cached, 0, 0);
+}
+
+function paintBoard(ctx: CanvasRenderingContext2D, colors: FroggerColors) {
   const rows: [number, number, string][] = [
     [ROW_GOALS, ROW_GOALS, colors.goalZone],
     [ROW_RIVER_TOP, ROW_RIVER_BOT, colors.river],
@@ -240,6 +261,14 @@ export function drawBoard(
   }
 }
 
+const FROG_ANGLE: Record<Direction, number> = {
+  up: 0,
+  right: Math.PI / 2,
+  down: Math.PI,
+  left: -Math.PI / 2,
+};
+const SIDES = [-1, 1] as const;
+
 export function drawFrogShape(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -249,20 +278,15 @@ export function drawFrogShape(
   jumping: boolean,
   colors: FroggerColors,
 ) {
-  const angle = {
-    up: 0,
-    right: Math.PI / 2,
-    down: Math.PI,
-    left: -Math.PI / 2,
-  }[facing];
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(angle);
-  ctx.scale(scale, scale);
+  const angle = FROG_ANGLE[facing];
+  const cos = Math.cos(angle) * scale;
+  const sin = Math.sin(angle) * scale;
+  // translate(cx, cy) · rotate(angle) · scale(scale) en una sola matriz
+  ctx.setTransform(cos, sin, -sin, cos, cx, cy);
   // Patas
   ctx.fillStyle = colors.frogDark;
   const spread = jumping ? 4 : 0;
-  for (const sx of [-1, 1]) {
+  for (const sx of SIDES) {
     ctx.beginPath();
     ctx.ellipse(sx * (12 + spread), -7 - spread, 5, 4, 0, 0, Math.PI * 2);
     ctx.ellipse(sx * (12 + spread), 8 + spread, 6, 4, 0, 0, Math.PI * 2);
@@ -274,7 +298,7 @@ export function drawFrogShape(
   ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   // Ojos
-  for (const sx of [-1, 1]) {
+  for (const sx of SIDES) {
     ctx.fillStyle = colors.eyeWhite;
     ctx.beginPath();
     ctx.arc(sx * 6, -8, 4, 0, Math.PI * 2);
@@ -284,7 +308,7 @@ export function drawFrogShape(
     ctx.arc(sx * 6, -9, 2, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 export function drawFrog(
@@ -326,6 +350,22 @@ export function drawGoals(
   });
 }
 
+// Cada rueda con su propio fill (idéntico al dibujo original: un solo path con todas
+// las ruedas cambiaba el antialiasing de los bordes).
+function fillWheel(
+  ctx: CanvasRenderingContext2D,
+  wx: number,
+  y: number,
+  h: number,
+) {
+  ctx.beginPath();
+  ctx.arc(wx, y, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(wx, y + h, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function drawVehicle(
   ctx: CanvasRenderingContext2D,
   e: Entity,
@@ -354,13 +394,13 @@ function drawVehicle(
   }
   // Ruedas
   ctx.fillStyle = colors.wheel;
-  const wheelXs = truck ? [x + 10, x + w / 2, x + w - 10] : [x + 9, x + w - 9];
-  for (const wx of wheelXs) {
-    for (const wy of [y, y + h]) {
-      ctx.beginPath();
-      ctx.arc(wx, wy, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  if (truck) {
+    fillWheel(ctx, x + 10, y, h);
+    fillWheel(ctx, x + w / 2, y, h);
+    fillWheel(ctx, x + w - 10, y, h);
+  } else {
+    fillWheel(ctx, x + 9, y, h);
+    fillWheel(ctx, x + w - 9, y, h);
   }
 }
 
@@ -389,6 +429,13 @@ function drawLog(
 }
 
 // Tortuga vista desde arriba, mirando hacia donde avanza el carril.
+const TURTLE_FLIPPERS = [
+  [6, -11],
+  [6, 11],
+  [-8, -10],
+  [-8, 10],
+] as const;
+
 function drawTurtleShape(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -397,17 +444,10 @@ function drawTurtleShape(
   outlineOnly: boolean,
   colors: FroggerColors,
 ) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(dir, 1); // el dibujo mira a la derecha
+  ctx.setTransform(dir, 0, 0, 1, cx, cy); // el dibujo mira a la derecha
   const parts = () => {
     // Aletas
-    for (const [fx, fy] of [
-      [6, -11],
-      [6, 11],
-      [-8, -10],
-      [-8, 10],
-    ]) {
+    for (const [fx, fy] of TURTLE_FLIPPERS) {
       ctx.moveTo(fx + 6, fy);
       ctx.ellipse(fx, fy, 6, 3.5, fy < 0 ? -0.5 : 0.5, 0, Math.PI * 2);
     }
@@ -428,7 +468,7 @@ function drawTurtleShape(
     ctx.strokeStyle = colors.turtleSunk;
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     return;
   }
   ctx.beginPath();
@@ -458,7 +498,7 @@ function drawTurtleShape(
   ctx.beginPath();
   ctx.arc(20, -2, 1.2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 function drawTurtles(
@@ -507,6 +547,14 @@ export type HudState = {
   timeRatio: number; // 0–1
 };
 
+const HUD_FONT = "bold 12px monospace";
+
+// Estado de contexto que no cambia entre frames: se fija una vez al crear el motor.
+export function initContext(ctx: CanvasRenderingContext2D) {
+  ctx.font = HUD_FONT;
+  ctx.textBaseline = "middle";
+}
+
 export function drawHud(
   ctx: CanvasRenderingContext2D,
   hud: HudState,
@@ -514,8 +562,6 @@ export function drawHud(
 ) {
   ctx.fillStyle = colors.hudBand;
   ctx.fillRect(0, 0, CANVAS_W, HUD_H);
-  ctx.font = "bold 12px monospace";
-  ctx.textBaseline = "middle";
   ctx.lineWidth = 3;
   ctx.strokeStyle = colors.hudStroke;
   ctx.fillStyle = colors.text;
@@ -554,4 +600,5 @@ export function drawGameOver(
   ctx.fillText("GAME OVER", CANVAS_W / 2, CANVAS_H / 2 - 20);
   ctx.font = "bold 24px monospace";
   ctx.fillText(`Score: ${score}`, CANVAS_W / 2, CANVAS_H / 2 + 36);
+  ctx.font = HUD_FONT; // drawHud ya no fija la fuente en cada frame
 }

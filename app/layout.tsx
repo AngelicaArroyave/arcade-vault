@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Press_Start_2P, JetBrains_Mono, Courier_Prime } from "next/font/google";
+import {
+  Press_Start_2P,
+  JetBrains_Mono,
+  Courier_Prime,
+} from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "./_providers/session-provider";
 import { Footer } from "./_components/footer";
@@ -40,7 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${pressStart.variable} ${jetbrainsMono.variable} ${courierPrime.variable}`}
     >
       <body>
-        <div className="av-bg" aria-hidden="true" />
+        <div className="av-bg" aria-hidden="true">
+          <div className="av-floor" />
+        </div>
         <div className="av-noise" aria-hidden="true" />
         <div id="root">
           <SessionProvider>

@@ -43,7 +43,10 @@ const GAME_KEYS = [
   "KeyX",
 ];
 
-const fmt = (n: number) => n.toLocaleString("es-ES");
+// Un único formateador: `toLocaleString("es-ES")` crea un Intl.NumberFormat en
+// cada llamada y se invoca 3 veces por frame. Misma salida, sin el coste.
+const numberFormat = new Intl.NumberFormat("es-ES");
+const fmt = (n: number) => numberFormat.format(n);
 
 export function createTetrisGame(
   canvas: HTMLCanvasElement,
@@ -324,11 +327,20 @@ export function createTetrisGame(
     }
   };
 
+  let frozenDrawn = false; // ya se pintó el frame congelado actual
+
   const loop = (ts: number) => {
     if (destroyed) return;
     if (frozen()) {
       lastTime = null; // el primer dt tras reanudar no salta
+      // Congelado el frame no cambia: se pinta una sola vez al entrar (o tras skin/reinicio).
+      if (frozenDrawn) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      frozenDrawn = true;
     } else {
+      frozenDrawn = false;
       const dt =
         lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, MAX_DT);
       lastTime = ts;
@@ -361,6 +373,7 @@ export function createTetrisGame(
     },
     restart() {
       initGame();
+      frozenDrawn = false;
       lastTime = null;
       syncCallbacks(true);
     },

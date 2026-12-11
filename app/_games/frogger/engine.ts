@@ -25,6 +25,7 @@ import {
   drawGoals,
   drawHud,
   drawLanes,
+  initContext,
   isSubmergedAt,
   type Direction,
   type Frog,
@@ -73,6 +74,7 @@ export function createFroggerGame(
   }
 
   let colors = SKINS[skinId];
+  initContext(ctx);
 
   // El canvas es 640×560 dentro de una pantalla CRT 4:3: se encaja sin deformar.
   canvas.style.objectFit = "contain";
@@ -97,6 +99,7 @@ export function createFroggerGame(
   const frozen = () => userPaused || hidden;
 
   let destroyed = false;
+  let needsDraw = true; // hay un cambio visible pendiente de pintar
   let rafId = 0;
   let lastTime: number | null = null;
 
@@ -160,6 +163,7 @@ export function createFroggerGame(
   const onVisibility = () => {
     hidden = document.hidden;
     lastTime = null;
+    needsDraw = true; // el navegador puede haber descartado el bitmap en segundo plano
     if (hidden) pendingDir = null;
   };
 
@@ -330,10 +334,17 @@ export function createFroggerGame(
     } else {
       const dt = lastTime === null ? 0 : Math.min(ts - lastTime, MAX_DT);
       lastTime = ts;
+      const wasOver = state === "gameover";
       update(dt);
       syncCallbacks();
+      // En game over el mundo está quieto: solo se redibuja el frame que entra en él.
+      if (!wasOver) needsDraw = true;
     }
-    draw();
+    // Pausado o en game over no hay nada nuevo que pintar (draw() es función pura del estado).
+    if (needsDraw) {
+      needsDraw = false;
+      draw();
+    }
     rafId = requestAnimationFrame(loop);
   };
 
@@ -349,15 +360,18 @@ export function createFroggerGame(
   return {
     setSkin(id) {
       colors = SKINS[id];
+      needsDraw = true;
     },
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;
+      needsDraw = true;
       if (paused) pendingDir = null;
     },
     restart() {
       initGame();
       lastTime = null;
+      needsDraw = true;
       syncCallbacks(true);
     },
     destroy() {
