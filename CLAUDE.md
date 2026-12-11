@@ -34,12 +34,13 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 ## App structure
 
 - Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (mock login), `/acerca-de` (about + contact form), `not-found.tsx`.
-- `app/_components/` UI components; `app/_data/games.ts` (`GAMES` catalog, 12 entries; home shows `slice(0, 6)`) and `home.ts`; `app/_providers/session-provider.tsx` (mock session).
+- `app/_components/` UI components; `app/_data/games.ts` (`GAMES` catalog, 5 entries, all real; home `slice(0, 6)` shows them all) and `home.ts`; `app/_providers/session-provider.tsx` (mock session).
 - Contact: server action `app/acerca-de/actions.ts` + `POST /api/contact`, both use `_lib/contact-validation.ts` and `_lib/send-contact-email.ts` (simulated send; email domain `fail.test` forces failure).
 
 ## Games
 
-- Real (playable) games: `asteroides`, `tetris`, `arkanoid`, `snake`. The other `GAMES` entries are simulated (fake score ticker in the player).
+- Real (playable) games, and the whole `GAMES` catalog: `asteroides`, `tetris`, `arkanoid`, `snake`, `frogger` (all with a row in the Supabase `games` table). Retired ids (e.g. `serpentina`) return 404. The fake score ticker for simulated games in `game-player.tsx` is unused dead code, kept on purpose for future simulated games.
+- Skins: all 5 games support classic/neon/retro with hot switching (`setSkin`); shared contract in `app/_games/skins.ts`, per-game palette in `app/_games/<id>/skins.ts`. Coverage in `references/game-with-themes.md`. Engines that stop drawing while frozen (pause/game over) must force a redraw in `setSkin`.
 - Each real game lives in `app/_games/<id>/` (`constants.ts`, `entities.ts`, `utils.ts`, `engine.ts`; arkanoid adds `levels.ts`). `engine.ts` exports `create<Name>Game(canvas, callbacks): GameEngine`.
 - Contract in `app/_games/types.ts`: `GameCallbacks` (`onScore`, `onLives`, `onLevel`, `onGameOver` ~2 s after losing) and `GameEngine` (`setPaused`, `restart`, `destroy`).
 - `app/_games/registry.ts` `REAL_GAMES[id]` = `{ create, width, height, lives, controls }` (800×600, 4:3 for `crt-screen`). Registering there makes `game-player.tsx` use the generic `game-canvas.tsx` (engine created only inside `useEffect`; no `Math.random`/`window` during render).
