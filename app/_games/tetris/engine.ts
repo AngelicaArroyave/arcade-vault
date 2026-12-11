@@ -3,11 +3,6 @@ import {
   BLOCK,
   BOARD_X,
   BOARD_Y,
-  COLOR_BG,
-  COLOR_BOARD,
-  COLOR_GRID,
-  COLOR_LABEL,
-  COLOR_TEXT,
   COLS,
   FONT,
   GAME_OVER_DELAY,
@@ -30,6 +25,8 @@ import {
   W,
 } from "./constants";
 import { clearLines, drawBlock, ghostY, merge, tryRotate } from "./entities";
+import type { SkinId } from "../skins";
+import { SKINS } from "./skins";
 import { collide, createBoard, randomPiece, type Piece } from "./utils";
 
 type State = "playing" | "gameover";
@@ -51,6 +48,7 @@ const fmt = (n: number) => numberFormat.format(n);
 export function createTetrisGame(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skinId: SkinId = "classic",
 ): GameEngine {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
@@ -61,6 +59,9 @@ export function createTetrisGame(
       setSkin: () => {},
     };
   }
+
+  // Skin activa (paleta de piezas y de UI).
+  let colors = SKINS[skinId];
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   let board = createBoard();
@@ -199,7 +200,7 @@ export function createTetrisGame(
 
   // ── Dibujo ──────────────────────────────────────────────────────────────────
   const drawGrid = () => {
-    ctx.strokeStyle = COLOR_GRID;
+    ctx.strokeStyle = colors.grid;
     ctx.lineWidth = 0.5;
     for (let c = 1; c < COLS; c++) {
       ctx.beginPath();
@@ -220,6 +221,7 @@ export function createTetrisGame(
       for (let c = 0; c < piece.shape[r].length; c++)
         drawBlock(
           ctx,
+          colors,
           piece.x + c,
           y + r,
           piece.shape[r][c],
@@ -234,10 +236,10 @@ export function createTetrisGame(
     const y = PANEL_LEFT_Y + index * PANEL_ROW_GAP;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = COLOR_LABEL;
+    ctx.fillStyle = colors.label;
     ctx.font = `${LABEL_FONT_SIZE}px ${FONT}`;
     ctx.fillText(label, PANEL_LEFT_X, y);
-    ctx.fillStyle = COLOR_TEXT;
+    ctx.fillStyle = colors.text;
     ctx.font = `bold ${VALUE_FONT_SIZE}px ${FONT}`;
     ctx.fillText(value, PANEL_LEFT_X, y + 36);
   };
@@ -245,10 +247,10 @@ export function createTetrisGame(
   const drawNext = () => {
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = COLOR_LABEL;
+    ctx.fillStyle = colors.label;
     ctx.font = `${LABEL_FONT_SIZE}px ${FONT}`;
     ctx.fillText("NEXT", PANEL_RIGHT_X, NEXT_LABEL_Y);
-    ctx.fillStyle = COLOR_BOARD;
+    ctx.fillStyle = colors.board;
     ctx.fillRect(NEXT_BOX_X, NEXT_BOX_Y, NEXT_BOX_SIZE, NEXT_BOX_SIZE);
     const shape = next.shape;
     const offX = Math.floor((4 - shape[0].length) / 2);
@@ -257,6 +259,7 @@ export function createTetrisGame(
       for (let c = 0; c < shape[r].length; c++)
         drawBlock(
           ctx,
+          colors,
           offX + c,
           offY + r,
           shape[r][c],
@@ -268,28 +271,29 @@ export function createTetrisGame(
   };
 
   const drawOverlay = () => {
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillStyle = colors.overlay;
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = COLOR_TEXT;
+    ctx.fillStyle = colors.accent;
     ctx.font = `bold 48px ${FONT}`;
     ctx.fillText("GAME OVER", W / 2, H / 2 - 20);
+    ctx.fillStyle = colors.text;
     ctx.font = `24px ${FONT}`;
     ctx.fillText(`Puntuación: ${fmt(score)}`, W / 2, H / 2 + 30);
   };
 
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = COLOR_BG;
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = COLOR_BOARD;
+    ctx.fillStyle = colors.board;
     ctx.fillRect(BOARD_X, BOARD_Y, COLS * BLOCK, ROWS * BLOCK);
     drawGrid();
 
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++)
-        drawBlock(ctx, c, r, board[r][c], BLOCK, 1, BOARD_X, BOARD_Y);
+        drawBlock(ctx, colors, c, r, board[r][c], BLOCK, 1, BOARD_X, BOARD_Y);
 
     if (state === "playing") drawPiece(current, ghostY(board, current), 0.2);
     drawPiece(current, current.y);
@@ -366,7 +370,10 @@ export function createTetrisGame(
   rafId = requestAnimationFrame(loop);
 
   return {
-    setSkin() {},
+    setSkin(id) {
+      colors = SKINS[id];
+      frozenDrawn = false; // fuerza un redibujo aunque esté en pausa o game over
+    },
     setPaused(paused) {
       userPaused = paused;
       lastTime = null;

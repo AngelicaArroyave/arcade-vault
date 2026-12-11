@@ -3,19 +3,6 @@ export const COLS = 10;
 export const ROWS = 20;
 export const BLOCK = 30;
 
-// índice de pieza → color (0 = vacío)
-export const COLORS: (string | null)[] = [
-  null,
-  "#4dd0e1", // I
-  "#ffd54f", // O
-  "#ba68c8", // T
-  "#81c784", // S
-  "#e57373", // Z
-  "#90caf9", // J
-  "#ffb74d", // L
-  "#9e9e9e", // N (tuerca)
-];
-
 export const PIECES: number[][][] = [
   [],
   [
@@ -73,13 +60,6 @@ export const BOARD_Y = 0;
 export const MAX_SCORE = 1_000_000;
 export const GAME_OVER_DELAY = 2; // s
 export const MAX_DT = 0.05; // s
-
-// Paleta fija (tema oscuro del original)
-export const COLOR_BG = "#0f0f17";
-export const COLOR_BOARD = "#1a1a25";
-export const COLOR_GRID = "#22222e";
-export const COLOR_TEXT = "#e8e8f0";
-export const COLOR_LABEL = "#8a8aa0";
 
 // Panel izquierdo (SCORE, LINES, LEVEL) y derecho (NEXT)
 export const FONT = "monospace";

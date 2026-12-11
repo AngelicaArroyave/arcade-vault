@@ -1,4 +1,5 @@
-import { COLORS, COLS, KICKS, ROWS } from "./constants";
+import { COLS, KICKS, ROWS } from "./constants";
+import type { TetrisColors } from "./skins";
 import { collide, rotateCW, type Board, type Piece } from "./utils";
 
 /** Rota la pieza en sentido horario probando los wall kicks; si ninguno cabe, no gira. */
@@ -49,6 +50,7 @@ export function ghostY(board: Board, piece: Piece): number {
  */
 export function drawBlock(
   ctx: CanvasRenderingContext2D,
+  colors: TetrisColors,
   x: number,
   y: number,
   colorIndex: number,
@@ -61,10 +63,10 @@ export function drawBlock(
   const px = originX + x * size + 1;
   const py = originY + y * size + 1;
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = COLORS[colorIndex] ?? "#fff";
+  ctx.fillStyle = colors.pieces[colorIndex] ?? "#fff";
   ctx.fillRect(px, py, size - 2, size - 2);
   // brillo
-  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.fillStyle = colors.blockHighlight;
   ctx.fillRect(px, py, size - 2, 4);
   ctx.globalAlpha = 1;
 }
