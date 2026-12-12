@@ -4,6 +4,22 @@ import type { AsteroidsColors } from "./skins";
 
 export type Keys = Record<string, boolean | undefined>;
 
+// Sustituye save/translate/rotate/restore: misma matriz con setTransform.
+// Quien lo use debe volver a identidad con resetTransform al terminar.
+export const setPose = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+): void => {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  ctx.setTransform(c, s, -s, c, x, y);
+};
+export const resetTransform = (ctx: CanvasRenderingContext2D): void => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+};
+
 // ── Bullet ────────────────────────────────────────────────────────────────────
 export class Bullet {
   x: number;
@@ -87,9 +103,7 @@ export class Asteroid {
   }
 
   draw(ctx: CanvasRenderingContext2D, colors: AsteroidsColors): void {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.rot);
+    setPose(ctx, this.x, this.y, this.rot);
     ctx.strokeStyle = colors.asteroid;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
@@ -99,7 +113,7 @@ export class Asteroid {
       ctx.lineTo(this.verts[i][0], this.verts[i][1]);
     ctx.closePath();
     ctx.stroke();
-    ctx.restore();
+    resetTransform(ctx);
   }
 }
 
@@ -132,14 +146,13 @@ export class PowerUp {
   draw(ctx: CanvasRenderingContext2D, colors: AsteroidsColors): void {
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(Math.PI / 4);
+    setPose(ctx, this.x, this.y, Math.PI / 4);
     ctx.strokeStyle = colors.powerUp;
     ctx.lineWidth = 2;
+    ctx.lineJoin = "miter"; // antes lo devolvía restore(): valor por defecto
     const r = this.radius * pulse;
     ctx.strokeRect(-r, -r, r * 2, r * 2);
-    ctx.restore();
+    resetTransform(ctx);
     ctx.fillStyle = colors.powerUp;
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
@@ -226,9 +239,7 @@ export class Ship {
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
       return;
 
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
+    setPose(ctx, this.x, this.y, this.angle);
     ctx.strokeStyle = colors.ship;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
@@ -252,7 +263,7 @@ export class Ship {
       ctx.stroke();
     }
 
-    ctx.restore();
+    resetTransform(ctx);
   }
 }
 

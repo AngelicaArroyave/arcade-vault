@@ -66,12 +66,13 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - `@skin-designer` (`.claude/agents/skin-designer.md`): recibe un `<game-id>` y le implementa 3 skins (classic, neon, retro) con cambio en caliente (`setSkin`). Trabaja un juego a la vez. Crea la infraestructura compartida (`app/_games/skins.ts`, extensiones en `types.ts`, `registry.ts`, componentes React) si no existe. Registro de cobertura en `references/game-with-themes.md`.
 
 - `@mobile-porter` (`.claude/agents/mobile-porter.md`): recibe un `<game-id>` real y lo porta a móvil siguiendo la SPEC 10 (campo `touch` en el registro, ratón→puntero si aplica, verificación en viewport móvil con Playwright). Un juego a la vez; no toca `touch-controls.tsx`, `game-player.tsx` ni CSS compartido salvo bug real. Registro de cobertura en `references/mobile-ported-games.md`.
+- `@game-performance-booster` (`.claude/agents/game-performance-booster.md`): recibe un `<game-id>` real y revisa su rendimiento en móvil siguiendo la SPEC 12: mide baseline (Playwright, CPU 4×), audita el código contra los problemas ya resueltos (dibujo en pausa, tablero sin caché, `toLocaleString` por frame, `save/restore` y asignaciones por frame, etc.), corrige solo con evidencia dentro de `app/_games/<id>/` y vuelve a medir. CSS compartido, `game-canvas.tsx` y `game-player.tsx`: solo propone. Un juego a la vez; invocable a mano o como Fase 8 de `/spec-impl-game`. Registro en `references/performance-reviewed-games.md`; scripts en `references/perf-scripts/`; evidencia en `references/performance-baseline.md`.
 
 ## Skills
 
 - `/spec` and `/spec-impl` (`.claude/skills/`, from `npx skills@latest add Klerith/fernando-skills`): write and implement specs.
 - `/add-game <carpeta de references/started-games | descripción>` (`.claude/skills/add-game/`, with `contrato.md` and `template.md`) genera la spec para añadir un juego real con leaderboard. Solo escribe en `specs/`. Se implementa luego con `/spec-impl`. Reference ports in `references/started-games/`, extra assets in `references/source-assets/`.
-- `/spec-impl-game <NN-juego-id>` (`.claude/skills/spec-impl-game/`): igual que `/spec-impl` (lee y sigue su SKILL.md) para specs de juegos; al terminar y verificar los criterios lanza en secuencia `@skin-designer` y luego `@mobile-porter` para el juego.
+- `/spec-impl-game <NN-juego-id>` (`.claude/skills/spec-impl-game/`): igual que `/spec-impl` (lee y sigue su SKILL.md) para specs de juegos; al terminar y verificar los criterios lanza en secuencia `@skin-designer`, `@mobile-porter` y `@game-performance-booster` para el juego.
 - `frontend-design`: usa siempre esta skill, ya que sirve para diseñar la interfaz de usuario.
 
 ```bash

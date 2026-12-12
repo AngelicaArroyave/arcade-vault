@@ -1,14 +1,14 @@
 ---
 name: spec-impl-game
-description: Implementa una spec aprobada de un juego (NN-juego-<id>) siguiendo exactamente el flujo de /spec-impl y, al terminar y verificar los criterios, lanza en secuencia (nunca en paralelo) los agentes @skin-designer y luego @mobile-porter para ese juego.
+description: Implementa una spec aprobada de un juego (NN-juego-<id>) siguiendo exactamente el flujo de /spec-impl y, al terminar y verificar los criterios, lanza en secuencia (nunca en paralelo) los agentes @skin-designer, luego @mobile-porter y por último @game-performance-booster para ese juego.
 disable-model-invocation: true
 argument-hint: <NN-juego-id>
 allowed-tools: Read, Glob, Grep, Edit, Write, Agent, AskUserQuestion, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git log:*), Bash(git diff:*), Bash(git stash:*), Bash(git add:*), Bash(git commit:*), Bash(git show:*), Bash(cat:*), Bash(ls:*), Bash(npm:*)
 ---
 
-# /spec-impl-game — Implementador de specs de juegos + skins + móvil
+# /spec-impl-game — Implementador de specs de juegos + skins + móvil + rendimiento
 
-Variante de `/spec-impl` para specs de juegos (`specs/NN-juego-<id>.md`, generadas con `/add-game`). Implementa la spec con el mismo flujo y, al terminar, encadena `@skin-designer` y después `@mobile-porter`.
+Variante de `/spec-impl` para specs de juegos (`specs/NN-juego-<id>.md`, generadas con `/add-game`). Implementa la spec con el mismo flujo y, al terminar, encadena `@skin-designer`, después `@mobile-porter` y por último `@game-performance-booster`.
 
 Responde siempre en español.
 
@@ -75,13 +75,25 @@ Porta este juego a móvil siguiendo la SPEC 10. No puedes preguntar al usuario: 
 
 Espera su resultado y resúmelo, incluyendo el checklist de la SPEC 10 y la validación táctil manual que el agente pida al usuario.
 
-### Fase 8 — Cierre
+### Fase 8 — @game-performance-booster
+
+Solo si la Fase 7 terminó bien (**secuencial, nunca en paralelo**). Lanza **un solo** agente con `Agent`, `subagent_type: "game-performance-booster"`, con un prompt como:
+
+```
+<game-id>
+Audita y corrige el rendimiento de este juego siguiendo la SPEC 12. No puedes preguntar al usuario: lo que requiera confirmación (CSS compartido, game-canvas.tsx, game-player.tsx, quitar o simplificar efectos visibles) no lo apliques y repórtalo. Servidor: http://localhost:3000 si corre; si no, indícalo en tu reporte. Si Playwright no está disponible, haz solo la auditoría estática y marca todo como "sin medir".
+```
+
+Espera su resultado y resúmelo: tabla de hallazgos, cambios aplicados, medición antes/después y lo que quedó sin verificar o pendiente de confirmación del usuario. Si falla o queda bloqueado, informa y continúa a la Fase 9 señalándolo.
+
+### Fase 9 — Cierre
 
 Presenta:
 
 - Spec implementada y criterios verificados.
 - Skins: cobertura en `references/game-with-themes.md`.
 - Móvil: cobertura en `references/mobile-ported-games.md`.
+- Rendimiento: cobertura en `references/performance-reviewed-games.md`.
 
 Recuerda al usuario: cambiar el estado de la spec a `Implementado` y hacer el commit final antes de mergear. Respeta `AutoCommitSteps`: no commitees si el usuario no lo pide.
 
@@ -89,7 +101,7 @@ Recuerda al usuario: cambiar el estado de la spec a `Implementado` y hacer el co
 
 ## Reglas
 
-- Los agentes se lanzan **uno después del otro**: `@skin-designer` primero, `@mobile-porter` después. Nunca en paralelo.
+- Los agentes se lanzan **uno después del otro**: `@skin-designer` primero, `@mobile-porter` después y `@game-performance-booster` al final. Nunca en paralelo.
 - Nunca hagas push.
 - No modifiques `.claude/skills/spec-impl/SKILL.md` ni las definiciones de los agentes.
 - Lo que no está en la spec va a otra spec; los agentes solo tocan lo que su definición permite.

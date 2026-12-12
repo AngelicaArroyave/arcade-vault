@@ -24,7 +24,14 @@ import {
   VALUE_FONT_SIZE,
   W,
 } from "./constants";
-import { clearLines, drawBlock, ghostY, merge, tryRotate } from "./entities";
+import {
+  clearLines,
+  drawBlock,
+  drawBoard,
+  ghostY,
+  merge,
+  tryRotate,
+} from "./entities";
 import type { SkinId } from "../skins";
 import { SKINS } from "./skins";
 import { collide, createBoard, randomPiece, type Piece } from "./utils";
@@ -199,23 +206,6 @@ export function createTetrisGame(
   };
 
   // ── Dibujo ──────────────────────────────────────────────────────────────────
-  const drawGrid = () => {
-    ctx.strokeStyle = colors.grid;
-    ctx.lineWidth = 0.5;
-    for (let c = 1; c < COLS; c++) {
-      ctx.beginPath();
-      ctx.moveTo(BOARD_X + c * BLOCK, BOARD_Y);
-      ctx.lineTo(BOARD_X + c * BLOCK, BOARD_Y + ROWS * BLOCK);
-      ctx.stroke();
-    }
-    for (let r = 1; r < ROWS; r++) {
-      ctx.beginPath();
-      ctx.moveTo(BOARD_X, BOARD_Y + r * BLOCK);
-      ctx.lineTo(BOARD_X + COLS * BLOCK, BOARD_Y + r * BLOCK);
-      ctx.stroke();
-    }
-  };
-
   const drawPiece = (piece: Piece, y: number, alpha = 1) => {
     for (let r = 0; r < piece.shape.length; r++)
       for (let c = 0; c < piece.shape[r].length; c++)
@@ -284,12 +274,8 @@ export function createTetrisGame(
   };
 
   const draw = () => {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = colors.background;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = colors.board;
-    ctx.fillRect(BOARD_X, BOARD_Y, COLS * BLOCK, ROWS * BLOCK);
-    drawGrid();
+    // La capa opaca cubre todo el canvas: no hace falta clearRect.
+    drawBoard(ctx, colors);
 
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++)

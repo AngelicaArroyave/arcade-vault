@@ -60,6 +60,9 @@ export function createArkanoidGame(
   const paddle = createPaddle();
   const ball = createBall();
   let blocks: Block[] = [];
+  // Capa cacheada (fondo + bloques vivos): solo cambia al romper un bloque, cargar nivel o cambiar skin.
+  let blocksLayer: HTMLCanvasElement | null = null;
+  let blocksDirty = true;
   let explosions: Explosion[] = [];
   let lives = INITIAL_LIVES;
   let score = 0;
@@ -123,6 +126,7 @@ export function createArkanoidGame(
     currentLevel = n;
     const level = LEVELS[n - 1];
     blocks = createBlocks(level);
+    blocksDirty = true;
     explosions = [];
     placeBall(ball, paddle, level.speed);
   };
@@ -265,6 +269,7 @@ export function createArkanoidGame(
       if (!block.alive) continue;
       if (collideAABB(ball, block)) {
         block.alive = false;
+        blocksDirty = true;
         explosions.push(createExplosion(block));
         score += POINTS_PER_BLOCK;
         ball.vy = -ball.vy;
@@ -344,11 +349,24 @@ export function createArkanoidGame(
   };
 
   const draw = (img: HTMLImageElement) => {
-    ctx.fillStyle = colors.background;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    if (blocksDirty) {
+      blocksLayer ??= document.createElement("canvas");
+      blocksLayer.width = CANVAS_W;
+      blocksLayer.height = CANVAS_H;
+      const lctx = blocksLayer.getContext("2d");
+      if (lctx) {
+        lctx.fillStyle = colors.background;
+        lctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        lctx.filter = colors.spriteFilter;
+        for (const block of blocks)
+          if (block.alive) drawBlock(lctx, img, block);
+        blocksDirty = false;
+      }
+    }
+    ctx.filter = "none";
+    ctx.drawImage(blocksLayer!, 0, 0);
 
     ctx.filter = colors.spriteFilter;
-    for (const block of blocks) if (block.alive) drawBlock(ctx, img, block);
     for (const exp of explosions) drawExplosion(ctx, img, exp);
     drawPaddle(ctx, img, paddle);
     drawBall(ctx, img, ball.x, ball.y, ball.w);
@@ -425,6 +443,7 @@ export function createArkanoidGame(
   return {
     setSkin(id) {
       colors = SKINS[id];
+      blocksDirty = true;
       frozenDrawn = false;
     },
     setPaused(paused) {
