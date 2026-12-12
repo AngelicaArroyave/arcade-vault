@@ -1,4 +1,4 @@
-import { COLS, KICKS, ROWS } from "./constants";
+import { BLOCK, BOARD_X, BOARD_Y, COLS, H, KICKS, ROWS, W } from "./constants";
 import type { TetrisColors } from "./skins";
 import { collide, rotateCW, type Board, type Piece } from "./utils";
 
@@ -42,6 +42,53 @@ export function ghostY(board: Board, piece: Piece): number {
   let gy = piece.y;
   while (!collide(board, piece.shape, piece.x, gy + 1)) gy++;
   return gy;
+}
+
+function paintBoard(ctx: CanvasRenderingContext2D, colors: TetrisColors): void {
+  ctx.fillStyle = colors.background;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = colors.board;
+  ctx.fillRect(BOARD_X, BOARD_Y, COLS * BLOCK, ROWS * BLOCK);
+  ctx.strokeStyle = colors.grid;
+  ctx.lineWidth = 0.5;
+  for (let c = 1; c < COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(BOARD_X + c * BLOCK, BOARD_Y);
+    ctx.lineTo(BOARD_X + c * BLOCK, BOARD_Y + ROWS * BLOCK);
+    ctx.stroke();
+  }
+  for (let r = 1; r < ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(BOARD_X, BOARD_Y + r * BLOCK);
+    ctx.lineTo(BOARD_X + COLS * BLOCK, BOARD_Y + r * BLOCK);
+    ctx.stroke();
+  }
+}
+
+// Fondo + tablero + cuadrícula solo cambian con la skin: se pintan una vez en
+// un canvas auxiliar por objeto de skin (patrón de frogger `drawBoard`).
+const boardCache = new WeakMap<TetrisColors, HTMLCanvasElement>();
+
+/** Fondo, tablero y cuadrícula (capa estática por skin). */
+export function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  colors: TetrisColors,
+): void {
+  let layer = boardCache.get(colors);
+  if (!layer) {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const lctx = c.getContext("2d");
+    if (!lctx) {
+      paintBoard(ctx, colors); // sin contexto auxiliar: dibujo directo
+      return;
+    }
+    paintBoard(lctx, colors);
+    boardCache.set(colors, c);
+    layer = c;
+  }
+  ctx.drawImage(layer, 0, 0);
 }
 
 /**

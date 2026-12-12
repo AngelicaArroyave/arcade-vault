@@ -372,3 +372,89 @@ Correr `npm run build` con un `next dev` activo en el mismo proyecto dejó el de
 ### Corrección posterior al paso 3 (2026-12-10)
 
 La clase `.av-grid` que introduje colisionaba con la `.av-grid` ya existente (cuadrícula de tarjetas de `/biblioteca`, `library-browser.tsx`): rompía la vista de la biblioteca. Renombrada a **`.av-floor`** (`globals.css` y `layout.tsx`); biblioteca verificada (13 hijos en `.av-grid`, tarjetas visibles). Lección: las capturas del paso 3 solo cubrieron `/juegos/*/jugar`; para el paso 8 incluir `/`, `/biblioteca`, `/salon`.
+
+## snake — revisión de rendimiento (2026-12-11)
+
+### Entorno
+
+- `next dev` en `http://localhost:3000` (ya activo, no iniciado por mí); Playwright MCP sin `browser_run_code`: sin CDP, **sin CPU 4×**; Chrome capado a 60 Hz. Entrada por `KeyboardEvent` sintético en `document`. Móvil 412×915 (A 15 s + B 3 s) y escritorio 1280×800 (A 10 s). Una pasada móvil + una escritorio + dos de coste JS por frame (comparación en el mismo modo `dev`).
+- No se pudo construir en producción: otros agentes revisaban juegos en paralelo sobre el mismo `.next`; una copia aislada falló (Turbopack no resuelve `node_modules` por junction) y no se copió `.env.local`. Limitación.
+
+### Resultados
+
+| Escenario | FPS | p95 (ms) | max (ms) | Long tasks |
+| --- | --- | --- | --- | --- |
+| Móvil A (dev, sin throttle) | 60.3 | 16.7 | 16.9 | 0 |
+| Móvil B pausa | 60.3 | 16.7 | 16.8 | 0 |
+| Escritorio A | 60.3 | 16.7 | 16.9 | 0 |
+
+- Pausa: 0 llamadas a `fillRect` en 3 s; canvas idéntico (`toDataURL`) durante ≥ 1 s; callback rAF 0.028 ms.
+- Jugando: callback rAF del motor 0.217-0.225 ms de media, p95 0.3-0.4, máx 0.8 (≈ 0.9 ms estimado con CPU 4×). Sin hotspot propio.
+
+### Auditoría estática
+
+| Ítem | Archivo | Veredicto |
+| --- | --- | --- |
+| 4.1 Pausa/`frozenDrawn`; `setSkin`/`restart` fuerzan redibujo | `engine.ts:274-296,317-332` | ✅ |
+| `setPaused`/`visibilitychange` fuerzan redibujo al reanudar/ocultar | `engine.ts:168,321` | ✅ (el bucle pinta al entrar en congelado: `frozenDrawn=false` al reanudar) |
+| 4.2 Tablero: 300 `fillRect` por frame sin caché | `entities.ts:76-88` | ⚠️ patrón de frogger aplicable, sin evidencia de coste |
+| 4.3 `ctx.font` por llamada en HUD/overlays | `engine.ts:228-260` | ⚠️ marginal |
+| `save/restore` + `ctx.filter` por fruta | `entities.ts:102-105` | ⚠️ 1 por frame; sin evidencia |
+| `[-1, 1]` creado por frame en `drawEyes` | `entities.ts:139` | ⚠️ marginal |
+| 4.4 `syncCallbacks` solo si cambia | `engine.ts:99-112` | ✅ |
+| 4.5 CSS propio | n/a (snake sin clase propia pesada) | n/a |
+
+### Cambios aplicados
+
+Ninguno. Sin medición que los respalde, la regla "medir primero" impide optimizar. El −6.7 % FPS del paso 8 era ruido (baseline `dev`, final `prod`, una pasada).
+
+### Observaciones
+
+- Error de consola en dev (no del juego): `Route "/juegos/[id]/jugar": ... instant-shell-url-data` (`params` fuera de `<Suspense>`, `PlayPage`). Preexistente; desaparece en prod según el paso 8. Se reporta, no se toca.
+- Lint/build no ejecutados (sin cambios de código).
+
+### No verificado
+
+CPU 4× y móvil real, producción, comparación de píxeles por skin (sin cambios de código), cambio de skin en pausa (revisado solo en código).
+
+## tetris — revisión de rendimiento (2026-12-11, re-revisión)
+
+### Entorno y limitaciones
+
+- Playwright compartido con otros 3 agentes (la página activa cambió de juego entre llamadas) y sin `browser_run_code`: no hay CPU 4× ni baseline/after de FPS fiables. Una medición inicial resultó ser de snake (página cambiada) y se descartó.
+- `npm run build` no se ejecutó (un `next dev` activo en :3000; riesgo de romperlo, ver Nota operativa). Sí `eslint app/_games/tetris` y `tsc --noEmit` sin errores. Servidor de prueba en :3100 (mío) detenido.
+
+### Hallazgo y evidencia
+
+- `drawGrid` + fondo + tablero se repintaban cada frame y solo cambian con la skin: 28 `beginPath/stroke` + 3 `fillRect` por frame (de ~59 `fillRect` totales). Patrón idéntico al `drawBoard` de Frogger (confirmado en el paso 5).
+- Ya cumplían: pausa (`frozenDrawn`, también en `setSkin`/`restart`), `Intl.NumberFormat` de módulo, callbacks por cambio, sin `save/restore`.
+
+### Cambio (`app/_games/tetris/entities.ts`, `engine.ts`)
+
+`drawBoard(ctx, colors)`: capa 800×600 (fondo, tablero, cuadrícula) en canvas auxiliar cacheado por objeto de skin (`WeakMap`), compuesta con un `drawImage`; sin `clearRect` (la capa es opaca). Sin contexto auxiliar cae a dibujo directo.
+
+| Por frame (dev, 3 s, teclas sintéticas) | Antes | Después |
+| --------------------------------------- | ----- | ------- |
+| beginPath / stroke                      | 28 / 28 | 0 / 0 |
+| drawImage                               | 0     | 1       |
+| fillRect                                | ~59 (aprox., partida distinta) | 37 |
+
+### Verificación de aspecto
+
+Comparación en página de dibujo directo vs capa+`drawImage` (misma rutina, 3 skins): 0 bytes distintos en 800×600. No se hizo hash con motor antiguo vs nuevo ni reloj falso. Captura neon en dev: render correcto.
+
+### No verificado
+
+FPS/p95/long tasks antes-después, CPU 4×, móvil real, pausa/skin/game over de forma funcional completa tras el cambio, consola.
+
+## asteroides — revisión de rendimiento (2026-12-11, 2.ª pasada)
+
+Entorno: `next dev` ajeno en :3000. Playwright compartido con otros agentes (la página cambiaba de URL durante la medición) y sin `browser_run_code`: **no hubo medición antes/después**. Métricas vigentes: las de la 1.ª revisión (móvil A 122.2 FPS / p95 13.9; escritorio A 124.4 / 13.9).
+
+Auditoría estática (`app/_games/asteroids/`): pausa/skin/restart OK (`frozenDrawn`); callbacks con `syncCallbacks` OK; sin `toLocaleString`; sin capa estática cacheable (fondo plano); HUD fija fuente una vez por frame.
+
+- Hallazgo: `save/restore` por asteroide, nave, power-up e icono de vida cada frame. Cambio: `setPose`/`resetTransform` (setTransform con la misma matriz) en `entities.ts` y `engine.ts`. Justificación: patrón idéntico a frogger, sin medición propia. `PowerUp` fija `lineJoin = "miter"` para conservar el aspecto (antes lo devolvía `restore()`).
+- Riesgo detectado, no tocado (aspecto idéntico): `PowerUp.draw` deja `textBaseline = "middle"` filtrado al HUD, ya existente.
+- Pendiente sin evidencia: `Particle.draw` crea un string `rgba(...)` por partícula/frame; `update` crea arrays con `filter` por frame. Optimizar solo si el perfil lo muestra.
+
+Verificación: `eslint app/_games/asteroids` y `tsc --noEmit` limpios; canvas dibuja y la transformación queda en identidad. **No verificado**: build, hash de píxeles, FPS, pausa/skin/game over funcional, móvil real.

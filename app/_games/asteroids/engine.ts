@@ -11,6 +11,8 @@ import {
   Particle,
   PowerUp,
   Ship,
+  resetTransform,
+  setPose,
   type Keys,
 } from "./entities";
 import { dist, rand } from "./utils";
@@ -259,9 +261,7 @@ export function createAsteroidsGame(
 
   // ── Draw ────────────────────────────────────────────────────────────────────
   const drawLifeIcon = (x: number, y: number) => {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-Math.PI / 2);
+    setPose(ctx, x, y, -Math.PI / 2);
     ctx.strokeStyle = colors.ship;
     ctx.lineWidth = 1.2;
     ctx.lineJoin = "round";
@@ -272,7 +272,7 @@ export function createAsteroidsGame(
     ctx.lineTo(-6, 5);
     ctx.closePath();
     ctx.stroke();
-    ctx.restore();
+    resetTransform(ctx);
   };
 
   const drawHUD = () => {
