@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "../_providers/session-provider";
 
-type Section = "inicio" | "biblioteca" | "salon" | "acerca" | "auth";
+type Section = "inicio" | "biblioteca" | "salon" | "acerca" | "auth" | "perfil";
 
 function sectionOf(pathname: string): Section | null {
   if (pathname === "/") return "inicio";
@@ -13,6 +13,7 @@ function sectionOf(pathname: string): Section | null {
   if (pathname.startsWith("/biblioteca") || pathname.startsWith("/juegos")) return "biblioteca";
   if (pathname.startsWith("/salon")) return "salon";
   if (pathname.startsWith("/auth")) return "auth";
+  if (pathname.startsWith("/perfil")) return "perfil";
   return null;
 }
 
