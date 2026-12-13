@@ -2,11 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "../_providers/session-provider";
 
 export function AuthForm() {
   const router = useRouter();
-  const { login } = useSession();
   const [tab, setTab] = useState<"in" | "up">("in");
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
@@ -14,12 +12,10 @@ export function AuthForm() {
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    login({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
-    router.push("/");
+    // Login real con Supabase: Paso 4 de la spec 14.
   };
 
   const guest = () => {
-    login(null);
     router.push("/");
   };
 
