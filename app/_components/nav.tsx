@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "../_providers/session-provider";
+import { UserAvatar } from "./user-avatar";
 
 type Section = "inicio" | "biblioteca" | "salon" | "acerca" | "auth" | "perfil";
 
@@ -57,8 +58,13 @@ export function Nav() {
         </div>
         {user ? (
           <>
-            <Link href="/perfil" className="btn ghost auth-btn">
-              {user.name}
+            <Link
+              href="/perfil"
+              className={"nav-avatar" + (current === "perfil" ? " active" : "")}
+              aria-label={`Perfil de ${user.name}`}
+              title={user.name}
+            >
+              <UserAvatar user={user} />
             </Link>
             <button className="btn ghost auth-btn logout" onClick={signOut}>
               SALIR

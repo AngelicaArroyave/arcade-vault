@@ -290,9 +290,17 @@ export function AuthForm({
             ▣ GITHUB
           </button>
         </div>
-        <div className="auth-oauth-note">
-          SI AÚN NO TIENES CUENTA, AL CONTINUAR CON GOOGLE O GITHUB SE CREARÁ
-          UNA AUTOMÁTICAMENTE
+        <div className="auth-oauth-hintwrap">
+          <button
+            type="button"
+            className="auth-oauth-hint"
+            aria-describedby="oauth-tip"
+          >
+            <span aria-hidden="true">ⓘ</span> ¿PRIMERA VEZ CON GOOGLE O GITHUB?
+          </button>
+          <span role="tooltip" id="oauth-tip" className="auth-oauth-tip">
+            Si aún no tienes cuenta, se creará una automáticamente al continuar.
+          </span>
         </div>
 
         <div

@@ -12,7 +12,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { createClient } from "../_lib/supabase/client";
 
-export type User = { name: string; email: string };
+export type User = { name: string; email: string; avatarUrl: string | null };
 
 type SessionContextValue = {
   user: User | null; // null = invitado o sin sesión
@@ -24,10 +24,18 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 function toUser(session: Session | null): User | null {
   if (!session?.user) return null;
-  const meta = session.user.user_metadata as { username?: unknown } | undefined;
+  const meta = session.user.user_metadata as
+    { username?: unknown; avatar_url?: unknown; picture?: unknown } | undefined;
   const name =
-    typeof meta?.username === "string" && meta.username ? meta.username : "JUGADOR";
-  return { name, email: session.user.email ?? "" };
+    typeof meta?.username === "string" && meta.username
+      ? meta.username
+      : "JUGADOR";
+  const rawAvatar = meta?.avatar_url ?? meta?.picture;
+  const avatarUrl =
+    typeof rawAvatar === "string" && rawAvatar.startsWith("https://")
+      ? rawAvatar
+      : null;
+  return { name, email: session.user.email ?? "", avatarUrl };
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -66,7 +74,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, user: null }));
   }, []);
 
-  const value = useMemo(() => ({ user, signOut, ready }), [user, signOut, ready]);
+  const value = useMemo(
+    () => ({ user, signOut, ready }),
+    [user, signOut, ready],
+  );
 
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

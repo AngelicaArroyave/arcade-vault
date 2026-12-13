@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AuthForm } from "../_components/auth-form";
 import { createClient } from "../_lib/supabase/server";
 
@@ -10,6 +11,7 @@ async function AuthGate({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await connection(); // opta por render dinámico: getClaims usa Date.now()
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (data?.claims) redirect("/");
