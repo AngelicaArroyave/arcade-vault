@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "../_lib/supabase/client";
 import {
@@ -215,6 +216,11 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
             {errors.pass && <span className="field-error">{errors.pass}</span>}
           </div>
 
+          {tab === "in" && (
+            <Link href="/auth/olvide" className="auth-link">
+              ¿OLVIDASTE TU CONTRASEÑA?
+            </Link>
+          )}
           <button
             className="btn lg"
             type="submit"
