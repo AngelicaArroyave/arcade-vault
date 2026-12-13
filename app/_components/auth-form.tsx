@@ -98,6 +98,30 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
     }
   };
 
+  const oauth = async (provider: "google" | "github") => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    setFormError(null);
+    setNotice(null);
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) {
+        setFormError(authErrorMessage(error));
+        busy.current = false;
+        setLoading(false);
+      }
+      // Sin error: el navegador redirige al proveedor.
+    } catch {
+      setFormError(authErrorMessage(null));
+      busy.current = false;
+      setLoading(false);
+    }
+  };
+
   const guest = () => {
     router.push("/");
   };
@@ -216,10 +240,20 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
 
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
-          <button className="btn ghost" type="button">
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={loading}
+            onClick={() => oauth("google")}
+          >
             ◆ GOOGLE
           </button>
-          <button className="btn ghost" type="button">
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={loading}
+            onClick={() => oauth("github")}
+          >
             ▣ GITHUB
           </button>
         </div>
