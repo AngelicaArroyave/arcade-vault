@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault: online games platform where players compete for points. Spanish UI, retro neon/CRT look. Built with Spec Driven Design: every feature is a spec in `specs/NN-slug.md` (01–13; estado en la cabecera de cada spec, p. ej. 02, 09, 11 y 12 aún dicen "Aprobado"), written with `/spec` (or `/add-game` for games) and implemented with `/spec-impl`. Game-jam proposals (not yet formal specs) live in `specs/game-jam/`. Visual references live in `references/templates/` (JSX/HTML mockups); never import from `references/` in `app/`.
+Arcade Vault: online games platform where players compete for points. Spanish UI, retro neon/CRT look. Built with Spec Driven Design: every feature is a spec in `specs/NN-slug.md` (01–14; estado en la cabecera de cada spec, p. ej. 02, 09, 11 y 12 aún dicen "Aprobado"), written with `/spec` (or `/add-game` for games) and implemented with `/spec-impl`. Game-jam proposals (not yet formal specs) live in `specs/game-jam/`. Visual references live in `references/templates/` (JSX/HTML mockups); never import from `references/` in `app/`.
 
 ## Commands
 
@@ -33,8 +33,8 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 
 ## App structure
 
-- Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (mock login), `/acerca-de` (about + contact form), `not-found.tsx`.
-- `app/_components/` UI components (incl. `touch-controls.tsx`, overlay gamepad móvil; `game-canvas.tsx`; `game-player.tsx`); `app/_data/games.ts` (`GAMES` catalog, 5 entries, all real; home `slice(0, 6)` shows them all) and `home.ts`; `app/_providers/session-provider.tsx` (mock session).
+- Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (login/registro real), `/auth/callback` (Route Handler), `/auth/olvide`, `/auth/restablecer`, `/perfil` (requiere sesión), `/acerca-de` (about + contact form), `not-found.tsx`.
+- `app/_components/` UI components (incl. `touch-controls.tsx`, overlay gamepad móvil; `game-canvas.tsx`; `game-player.tsx`); `app/_data/games.ts` (`GAMES` catalog, 5 entries, all real; home `slice(0, 6)` shows them all) and `home.ts`; `app/_providers/session-provider.tsx` (sesión real de Supabase: `useSession()` → `user {name,email}`, `signOut`, `ready`).
 - Contact: server action `app/acerca-de/actions.ts` + `POST /api/contact`, both use `_lib/contact-validation.ts` and `_lib/send-contact-email.ts` (simulated send; email domain `fail.test` forces failure).
 
 ## Games
@@ -57,7 +57,17 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - `GET /api/supabase/health` checks URL + key (200 / 503 `MISSING_ENV` / 502 `SUPABASE_UNREACHABLE`).
 - Schema (`supabase/migrations/`): `games (id, title, created_at)` — `id` matches `GAMES`; `scores (game_id, player_name 1–20 chars, score 0–1000000, created_at)`. RLS: anon/authenticated can select both and insert into `scores` only (no update/delete). Each new game needs a seed migration (`*_seed_<id>.sql`).
 - Reads in `app/_lib/scores.ts` (`server-only`: `getHallGames`, `getTopScores`, `getGameStats`; throw `ScoresReadError`, pages show a "could not load" state; dates formatted in UTC to avoid hydration mismatch). Writes from the browser client in `game-player.tsx`, for any game in `REAL_GAMES`.
-- No auth yet: author is a free-text name (defaults to mock session name). Mock session (`av_user` in `localStorage`, read after mount) still in use. Pending for the auth spec: `proxy.ts` to refresh sessions.
+- Author of a score is a free-text name (defaults to `user.name` if logged in; guest = free text). `scores` has no `user_id` yet: pending SPEC 15.
+
+## Auth (SPEC 14)
+
+- Supabase Auth: correo+contraseña (confirmación de correo obligatoria) y OAuth Google/GitHub. Modo invitado sigue ("JUGAR COMO INVITADO", sin sesión).
+- `proxy.ts` (raíz) + `app/_lib/supabase/proxy.ts` (`updateSession`, `getClaims()`) refrescan la sesión; no redirigen. Protección de rutas en cada página: server component con `createClient()` + `getClaims()` dentro de `<Suspense>` (por `cacheComponents`) y `redirect()`. `/auth` y `/auth/olvide` redirigen a `/` con sesión; `/perfil` y `/auth/restablecer` a `/auth` sin sesión.
+- `GET /auth/callback`: `exchangeCodeForSession(code)`; `next` solo ruta interna (`/` sin `//`); error → `/auth?error=callback`. Si el usuario OAuth no tiene `username`, lo deriva con `usernameFromProvider`.
+- Nombre de jugador: `user_metadata.username`, 3–10 `A-Z0-9_`, mayúsculas, no único; editable en `/perfil`. No usar `user_metadata` para permisos.
+- `app/_lib/auth-validation.ts` (validación/normalización, compartida) y `app/_lib/auth-errors.ts` (códigos de Supabase → español; nunca mostrar `error.message` crudo). Forms: `auth-form`, `forgot-form`, `reset-form`, `profile-form` en `app/_components/`.
+- `av_user` ya no existe; la sesión vive en cookies de `@supabase/ssr`.
+- Configuración manual en el panel de Supabase (no automatizable): Auth → Providers: Email con "Confirm email" activo; Google y GitHub con Client ID/Secret (solo en el panel, nunca en el repo ni `.env*`). Auth → URL Configuration: Site URL y Redirect URLs con `http://localhost:3000/auth/callback` y la URL de producción `/auth/callback`. Password minimum length = 8.
 
 ## Agents
 

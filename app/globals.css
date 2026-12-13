@@ -303,6 +303,9 @@ a {
 .av-nav .auth-btn {
   margin-left: 16px;
 }
+.av-nav .auth-btn.logout {
+  margin-left: 8px;
+}
 .av-nav .hamburger {
   display: none;
 }
@@ -330,6 +333,9 @@ a {
     margin-left: 0;
     padding: 8px 10px;
     font-size: 8px;
+  }
+  .av-nav .auth-btn.logout {
+    display: none; /* SALIR queda en el menú móvil */
   }
   .av-nav .hamburger {
     padding: 8px 12px;
@@ -3311,4 +3317,27 @@ a {
 .auth-link:hover {
   opacity: 1;
   text-shadow: 0 0 8px rgba(0, 245, 255, 0.6);
+}
+
+.auth-inline-link {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--cyan);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--cyan);
+  cursor: pointer;
+}
+.auth-inline-link:hover {
+  text-shadow: 0 0 8px rgba(0, 245, 255, 0.6);
+}
+.auth-oauth-note {
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--pixel);
+  font-size: 7px;
+  line-height: 1.8;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
 }

@@ -15,7 +15,11 @@ import { authErrorMessage } from "../_lib/auth-errors";
 type Tab = "in" | "up";
 type Errors = { user?: string; email?: string; pass?: string };
 
-export function AuthForm({ callbackError = false }: { callbackError?: boolean }) {
+export function AuthForm({
+  callbackError = false,
+}: {
+  callbackError?: boolean;
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("in");
   const [user, setUser] = useState("");
@@ -23,16 +27,21 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(
-    callbackError ? "ENLACE NO VÁLIDO, CADUCADO O YA USADO. INTÉNTALO DE NUEVO" : null,
+    callbackError
+      ? "ENLACE NO VÁLIDO, CADUCADO O YA USADO. INTÉNTALO DE NUEVO"
+      : null,
   );
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Tras credenciales inválidas en login: sugiere crear cuenta (sin revelar si el correo existe).
+  const [signupHint, setSignupHint] = useState(false);
   const busy = useRef(false); // evita doble envío antes del re-render
 
   const switchTab = (t: Tab) => {
     setTab(t);
     setErrors({});
     setFormError(null);
+    setSignupHint(false);
     setNotice(null);
   };
 
@@ -40,6 +49,7 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
     e.preventDefault();
     if (busy.current) return;
     setFormError(null);
+    setSignupHint(false);
     setNotice(null);
 
     const next: Errors = {};
@@ -65,6 +75,7 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
         });
         if (error) {
           setFormError(authErrorMessage(error));
+          setSignupHint(error.code === "invalid_credentials");
           return;
         }
         router.replace("/");
@@ -167,6 +178,18 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
           {formError && (
             <div className="form-alert" role="alert">
               {formError}
+              {signupHint && (
+                <div style={{ marginTop: 8 }}>
+                  ¿AÚN NO TIENES CUENTA?{" "}
+                  <button
+                    type="button"
+                    className="auth-inline-link"
+                    onClick={() => switchTab("up")}
+                  >
+                    CREAR CUENTA
+                  </button>
+                </div>
+              )}
             </div>
           )}
           {notice && (
@@ -186,7 +209,9 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
                 autoComplete="username"
                 aria-invalid={errors.user ? true : undefined}
               />
-              {errors.user && <span className="field-error">{errors.user}</span>}
+              {errors.user && (
+                <span className="field-error">{errors.user}</span>
+              )}
             </div>
           )}
           <div className="field">
@@ -200,7 +225,9 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
               autoComplete="email"
               aria-invalid={errors.email ? true : undefined}
             />
-            {errors.email && <span className="field-error">{errors.email}</span>}
+            {errors.email && (
+              <span className="field-error">{errors.email}</span>
+            )}
           </div>
           <div className="field">
             <label htmlFor="auth-pass">Contraseña</label>
@@ -262,6 +289,10 @@ export function AuthForm({ callbackError = false }: { callbackError?: boolean })
           >
             ▣ GITHUB
           </button>
+        </div>
+        <div className="auth-oauth-note">
+          SI AÚN NO TIENES CUENTA, AL CONTINUAR CON GOOGLE O GITHUB SE CREARÁ
+          UNA AUTOMÁTICAMENTE
         </div>
 
         <div
