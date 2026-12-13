@@ -9,19 +9,34 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { createClient } from "../_lib/supabase/client";
 
-export type User = { name: string };
+export type User = { name: string; email: string; avatarUrl: string | null };
 
 type SessionContextValue = {
-  user: User | null;
-  login: (u: User | null) => void;
-  signOut: () => void;
-  ready: boolean;
+  user: User | null; // null = invitado o sin sesión
+  signOut: () => Promise<void>;
+  ready: boolean; // false hasta resolver la sesión inicial
 };
 
-const USER_KEY = "av_user";
-
 const SessionContext = createContext<SessionContextValue | null>(null);
+
+function toUser(session: Session | null): User | null {
+  if (!session?.user) return null;
+  const meta = session.user.user_metadata as
+    { username?: unknown; avatar_url?: unknown; picture?: unknown } | undefined;
+  const name =
+    typeof meta?.username === "string" && meta.username
+      ? meta.username
+      : "JUGADOR";
+  const rawAvatar = meta?.avatar_url ?? meta?.picture;
+  const avatarUrl =
+    typeof rawAvatar === "string" && rawAvatar.startsWith("https://")
+      ? rawAvatar
+      : null;
+  return { name, email: session.user.email ?? "", avatarUrl };
+}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ user: User | null; ready: boolean }>({
@@ -30,42 +45,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   });
   const { user, ready } = state;
 
-  // Lectura de localStorage solo tras montar (evita hydration mismatch, ver spec).
+  // Sesión leída solo tras montar (sin window en render, evita hydration mismatch).
   useEffect(() => {
-    let stored: User | null = null;
-    try {
-      const raw = localStorage.getItem(USER_KEY);
-      const parsed = raw ? (JSON.parse(raw) as User | null) : null;
-      if (parsed && typeof parsed.name === "string") stored = parsed;
-    } catch {
-      // localStorage bloqueado o JSON inválido: se sigue como invitado.
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza con localStorage tras montar
-    setState({ user: stored, ready: true });
+    const supabase = createClient();
+    let active = true;
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setState({ user: toUser(data.session), ready: true });
+      })
+      .catch(() => {
+        if (active) setState({ user: null, ready: true });
+      });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setState({ user: toUser(session), ready: true });
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  const login = useCallback((u: User | null) => {
-    setState((s) => ({ ...s, user: u }));
-    try {
-      if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
-      else localStorage.removeItem(USER_KEY);
-    } catch {
-      // ignorar
-    }
-  }, []);
-
-  const signOut = useCallback(() => {
+  const signOut = useCallback(async () => {
+    await createClient().auth.signOut();
     setState((s) => ({ ...s, user: null }));
-    try {
-      localStorage.removeItem(USER_KEY);
-    } catch {
-      // ignorar
-    }
   }, []);
 
   const value = useMemo(
-    () => ({ user, login, signOut, ready }),
-    [user, login, signOut, ready],
+    () => ({ user, signOut, ready }),
+    [user, signOut, ready],
   );
 
   return (

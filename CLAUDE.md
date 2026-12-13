@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault: online games platform where players compete for points. Spanish UI, retro neon/CRT look. Built with Spec Driven Design: every feature is a spec in `specs/NN-slug.md` (01–09 implemented), written with `/spec` (or `/add-game` for games) and implemented with `/spec-impl`. Visual references live in `references/templates/` (JSX/HTML mockups); never import from `references/` in `app/`.
+Arcade Vault: online games platform where players compete for points. Spanish UI, retro neon/CRT look. Built with Spec Driven Design: every feature is a spec in `specs/NN-slug.md` (01–14; estado en la cabecera de cada spec, p. ej. 02, 09, 11 y 12 aún dicen "Aprobado"), written with `/spec` (or `/add-game` for games) and implemented with `/spec-impl`. Game-jam proposals (not yet formal specs) live in `specs/game-jam/`. Visual references live in `references/templates/` (JSX/HTML mockups); never import from `references/` in `app/`.
 
 ## Commands
 
@@ -33,20 +33,20 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 
 ## App structure
 
-- Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (mock login), `/acerca-de` (about + contact form), `not-found.tsx`.
-- `app/_components/` UI components; `app/_data/games.ts` (`GAMES` catalog, 5 entries, all real; home `slice(0, 6)` shows them all) and `home.ts`; `app/_providers/session-provider.tsx` (mock session).
+- Routes: `/` (home), `/biblioteca` (library), `/juegos/[id]` (detail + leaderboard), `/juegos/[id]/jugar` (player), `/salon` (hall of fame), `/auth` (login/registro real), `/auth/callback` (Route Handler), `/auth/olvide`, `/auth/restablecer`, `/perfil` (requiere sesión), `/acerca-de` (about + contact form), `not-found.tsx`.
+- `app/_components/` UI components (incl. `touch-controls.tsx`, overlay gamepad móvil; `game-canvas.tsx`; `game-player.tsx`); `app/_data/games.ts` (`GAMES` catalog, 5 entries, all real; home `slice(0, 6)` shows them all) and `home.ts`; `app/_providers/session-provider.tsx` (sesión real de Supabase: `useSession()` → `user {name,email}`, `signOut`, `ready`).
 - Contact: server action `app/acerca-de/actions.ts` + `POST /api/contact`, both use `_lib/contact-validation.ts` and `_lib/send-contact-email.ts` (simulated send; email domain `fail.test` forces failure).
 
 ## Games
 
 - Real (playable) games, and the whole `GAMES` catalog: `asteroides`, `tetris`, `arkanoid`, `snake`, `frogger` (all with a row in the Supabase `games` table). Retired ids (e.g. `serpentina`) return 404. The fake score ticker for simulated games in `game-player.tsx` is unused dead code, kept on purpose for future simulated games.
 - Skins: all 5 games support classic/neon/retro with hot switching (`setSkin`); shared contract in `app/_games/skins.ts`, per-game palette in `app/_games/<id>/skins.ts`. Coverage in `references/game-with-themes.md`. Engines that stop drawing while frozen (pause/game over) must force a redraw in `setSkin`.
-- Each real game lives in `app/_games/<id>/` (`constants.ts`, `entities.ts`, `utils.ts`, `engine.ts`; arkanoid adds `levels.ts`). `engine.ts` exports `create<Name>Game(canvas, callbacks): GameEngine`.
+- Each real game lives in `app/_games/<id>/` (carpeta `asteroids/` para id `asteroides`; todos con `skins.ts`) (`constants.ts`, `entities.ts`, `utils.ts`, `engine.ts`; arkanoid adds `levels.ts`). `engine.ts` exports `create<Name>Game(canvas, callbacks): GameEngine`.
 - Contract in `app/_games/types.ts`: `GameCallbacks` (`onScore`, `onLives`, `onLevel`, `onGameOver` ~2 s after losing) and `GameEngine` (`setPaused`, `restart`, `destroy`).
-- `app/_games/registry.ts` `REAL_GAMES[id]` = `{ create, width, height, lives, controls }` (800×600, 4:3 for `crt-screen`). Registering there makes `game-player.tsx` use the generic `game-canvas.tsx` (engine created only inside `useEffect`; no `Math.random`/`window` during render).
+- `app/_games/registry.ts` `REAL_GAMES[id]` = `{ create(canvas, cb, skinId?), width, height, lives, controls, touch }` (`touch`: botones activos → etiqueta; alimenta `touch-controls.tsx`, look Gamepad MK-II, SPEC 10/11) (800×600, 4:3 for `crt-screen`). Registering there makes `game-player.tsx` use the generic `game-canvas.tsx` (engine created only inside `useEffect`; no `Math.random`/`window` during render).
 - Platform owns pause, game-over modal and restart (JUGAR DE NUEVO); engines must not keep their own pause/restart keys.
-- Assets go to `public/games/<id>/` (arkanoid sprites/sounds, snake fruits).
-- Adding a game: `/add-game` spec → `/spec-impl`. Touches `_games/<id>/`, `registry.ts`, a new entry at the end of `GAMES`, a `cover-<id>` style, and a seed migration for `games`.
+- Assets go to `public/games/<id>/` (arkanoid sprites/sounds, snake fruits). Skin elegida persiste en `localStorage` `av_skin_<id>`. Referencia visual del gamepad: `references/gamepad-assets/`.
+- Adding a game: `/add-game` spec → `/spec-impl`. Touches `_games/<id>/`, `registry.ts`, a new entry at the end of `GAMES`, a `cover-<id>` style, and a seed migration for `games` (asteroides se siembra en la migración inicial `games_and_scores`).
 - See 05-arcade-vault\references\implemented-games.md when you need to check which games are implemented and how to implement new ones.
 
 ## Supabase
@@ -57,16 +57,27 @@ Next 16.4.6 / React 19.3 — differs from training data. Before writing Next cod
 - `GET /api/supabase/health` checks URL + key (200 / 503 `MISSING_ENV` / 502 `SUPABASE_UNREACHABLE`).
 - Schema (`supabase/migrations/`): `games (id, title, created_at)` — `id` matches `GAMES`; `scores (game_id, player_name 1–20 chars, score 0–1000000, created_at)`. RLS: anon/authenticated can select both and insert into `scores` only (no update/delete). Each new game needs a seed migration (`*_seed_<id>.sql`).
 - Reads in `app/_lib/scores.ts` (`server-only`: `getHallGames`, `getTopScores`, `getGameStats`; throw `ScoresReadError`, pages show a "could not load" state; dates formatted in UTC to avoid hydration mismatch). Writes from the browser client in `game-player.tsx`, for any game in `REAL_GAMES`.
-- No auth yet: author is a free-text name (defaults to mock session name). Mock session (`av_user` in `localStorage`, read after mount) still in use. Pending for the auth spec: `proxy.ts` to refresh sessions.
+- Author of a score is a free-text name (defaults to `user.name` if logged in; guest = free text). `scores` has no `user_id` yet: pending SPEC 15.
+
+## Auth (SPEC 14)
+
+- Supabase Auth: correo+contraseña (confirmación de correo obligatoria) y OAuth Google/GitHub. Modo invitado sigue ("JUGAR COMO INVITADO", sin sesión).
+- `proxy.ts` (raíz) + `app/_lib/supabase/proxy.ts` (`updateSession`, `getClaims()`) refrescan la sesión; no redirigen. Protección de rutas en cada página: server component con `createClient()` + `getClaims()` dentro de `<Suspense>` (por `cacheComponents`) y `redirect()`. `/auth` y `/auth/olvide` redirigen a `/` con sesión; `/perfil` y `/auth/restablecer` a `/auth` sin sesión.
+- `GET /auth/callback`: `exchangeCodeForSession(code)`; `next` solo ruta interna (`/` sin `//`); error → `/auth?error=callback`. Si el usuario OAuth no tiene `username`, lo deriva con `usernameFromProvider`.
+- Nombre de jugador: `user_metadata.username`, 3–10 `A-Z0-9_`, mayúsculas, no único; editable en `/perfil`. No usar `user_metadata` para permisos.
+- `app/_lib/auth-validation.ts` (validación/normalización, compartida) y `app/_lib/auth-errors.ts` (códigos de Supabase → español; nunca mostrar `error.message` crudo). Forms: `auth-form`, `forgot-form`, `reset-form`, `profile-form` en `app/_components/`.
+- `av_user` ya no existe; la sesión vive en cookies de `@supabase/ssr`.
+- Configuración manual en el panel de Supabase (no automatizable): Auth → Providers: Email con "Confirm email" activo; Google y GitHub con Client ID/Secret (solo en el panel, nunca en el repo ni `.env*`). Auth → URL Configuration: Site URL y Redirect URLs con `http://localhost:3000/auth/callback` y la URL de producción `/auth/callback`. Password minimum length = 8.
 
 ## Agents
 
-- `@game-planner` (`.claude/agents/game-planner.md`): analiza el catálogo de juegos, evalúa balance de categorías/mecánicas/colores, y recomienda qué juego implementar a continuación (top 3). Mantiene memoria persistente en `references/game-planner-history.md` (historial detallado) y `references/game-suggestions-todo.md` (To-Do con checkboxes). No escribe código ni specs: produce la recomendación y el comando `/add-game` listo para usar.
-- `@game-jam` (`.claude/agents/game-jam.md`): recibe un tema y lanza 3 sub-agentes en paralelo. Cada uno propone un juego distinto y escribe una spec completa en `specs/game-jam/[game-id]/spec.md`. El orquestador presenta un resumen comparativo. No escribe código: solo genera specs en Borrador. Registro de sesiones en `specs/game-jam/README.md`.
-- `@skin-designer` (`.claude/agents/skin-designer.md`): recibe un `<game-id>` y le implementa 3 skins (classic, neon, retro) con cambio en caliente (`setSkin`). Trabaja un juego a la vez. Crea la infraestructura compartida (`app/_games/skins.ts`, extensiones en `types.ts`, `registry.ts`, componentes React) si no existe. Registro de cobertura en `references/game-with-themes.md`.
+Definiciones en `.claude/agents/<nombre>.md` (flujo, reglas, herramientas).
 
-- `@mobile-porter` (`.claude/agents/mobile-porter.md`): recibe un `<game-id>` real y lo porta a móvil siguiendo la SPEC 10 (campo `touch` en el registro, ratón→puntero si aplica, verificación en viewport móvil con Playwright). Un juego a la vez; no toca `touch-controls.tsx`, `game-player.tsx` ni CSS compartido salvo bug real. Registro de cobertura en `references/mobile-ported-games.md`.
-- `@game-performance-booster` (`.claude/agents/game-performance-booster.md`): recibe un `<game-id>` real y revisa su rendimiento en móvil siguiendo la SPEC 12: mide baseline (Playwright, CPU 4×), audita el código contra los problemas ya resueltos (dibujo en pausa, tablero sin caché, `toLocaleString` por frame, `save/restore` y asignaciones por frame, etc.), corrige solo con evidencia dentro de `app/_games/<id>/` y vuelve a medir. CSS compartido, `game-canvas.tsx` y `game-player.tsx`: solo propone. Un juego a la vez; invocable a mano o como Fase 8 de `/spec-impl-game`. Registro en `references/performance-reviewed-games.md`; scripts en `references/perf-scripts/`; evidencia en `references/performance-baseline.md`.
+- `@game-planner`: analiza el catálogo y recomienda el siguiente juego (top 3) con comando `/add-game`. Memoria en `references/game-planner-history.md` y `references/game-suggestions-todo.md`.
+- `@game-jam`: dado un tema, lanza 3 sub-agentes que escriben specs de juegos en `specs/game-jam/<id>/`. Registro en `specs/game-jam/README.md`.
+- `@skin-designer <game-id>`: implementa skins classic/neon/retro con `setSkin`. Registro en `references/game-with-themes.md`.
+- `@mobile-porter <game-id>`: porta un juego a móvil (SPEC 10). Registro en `references/mobile-ported-games.md`.
+- `@game-performance-booster <game-id>`: mide y optimiza rendimiento móvil (SPEC 12). Registro en `references/performance-reviewed-games.md`.
 
 ## Skills
 
